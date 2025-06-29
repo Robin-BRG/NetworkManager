@@ -1,0 +1,1506 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <%= link_to "#", class: "navbar-logo" do %>
+      <i class="fas fa-network-wired"></i>
+      NetworkManager
+    <% end %>
+    <div class="navbar-nav">
+      <%= link_to "Dashboard", "#dashboard", class: "navbar-link" %>
+      <%= link_to "Rapports", "#reports", class: "navbar-link" %>
+      <%= link_to "Aide", "#help", class: "navbar-link" %>
+      <%= link_to "Connexion", "#login", class: "navbar-link cta" %>
+    </div>
+  </div>
+</nav>
+
+<section class="hero-section">
+  <div class="hero-background"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-grid-glow"></div>
+  <div class="hero-container">
+    <h1 class="hero-title">
+      Maîtrisez votre sécurité réseau
+    </h1>
+    <p class="hero-subtitle">
+      Tableau de bord modulaire self-hosted pour cartographier, analyser et sécuriser 
+      votre infrastructure réseau en temps réel.
+    </p>
+    <%= link_to "#plans", class: "hero-cta" do %>
+      Découvrir NetworkManager
+    <% end %>
+    
+    <div class="hero-terminal">
+      <div class="terminal-window">
+        <div class="terminal-header">
+          <div class="terminal-header-left">
+            <div class="terminal-buttons">
+              <div class="terminal-button close"></div>
+              <div class="terminal-button minimize"></div>
+              <div class="terminal-button maximize"></div>
+            </div>
+            <div class="terminal-title">Deploy NetworkManager</div>
+          </div>
+          <button class="terminal-copy-btn" onclick="copyTerminalCommands()">Copy All</button>
+        </div>
+        <div class="terminal-content" id="terminal-content">
+          <div class="terminal-line command-hover">
+            <span class="terminal-prompt">$</span>
+            <span class="terminal-command typing-animation"></span>
+            <div class="command-explanation">Télécharge l'image Docker NetworkManager depuis le registry</div>
+          </div>
+          
+          <div class="terminal-line command-hover">
+            <span class="terminal-prompt">$</span>
+            <span class="terminal-command typing-animation-2"></span>
+            <div class="command-explanation">Lance le conteneur en arrière-plan et expose le port 8080</div>
+          </div>
+          
+          <div class="terminal-line command-hover">
+            <span class="terminal-prompt">$</span>
+            <span class="terminal-command typing-animation-3"></span>
+            <div class="command-explanation">Affiche les logs pour vérifier que l'application démarre correctement</div>
+          </div>
+          
+          <div class="terminal-comment">
+            # Interface web disponible sur http://localhost:8080
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dashboard-preview-section">
+  <div class="dashboard-preview-container">
+    <!-- Titre de la section -->
+    <h2 class="dashboard-title">Tableau de bord modulaire et intuitif</h2>
+    
+    <!-- Contenu principal en 2 colonnes -->
+    <div class="dashboard-content">
+      <div class="dashboard-text">
+        <div class="dashboard-description">
+          <p class="dashboard-paragraph">
+            <span class="dashboard-highlight">Maîtrisez votre réseau d'un coup d'œil.</span>
+            Notre tableau de bord intelligent s'adapte à vos besoins : 
+            glissez-déposez vos widgets, redimensionnez-les et créez 
+            <strong>votre environnement de supervision idéal</strong>.
+          </p>
+          
+          <div class="dashboard-features">
+            <div class="feature-item">
+              <i class="fas fa-tachometer-alt"></i>
+              <span>Monitoring temps réel</span>
+            </div>
+            <div class="feature-item">
+              <i class="fas fa-puzzle-piece"></i>
+              <span>Interface modulaire</span>
+            </div>
+            <div class="feature-item">
+              <i class="fas fa-expand-arrows-alt"></i>
+              <span>Personnalisation totale</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="dashboard-screen">
+        <div class="dashboard-mockup">
+          <div class="mockup-content">
+            <!-- Barre d'onglets -->
+            <div class="dashboard-tabs-container">
+              <div class="dashboard-tabs" id="dashboard-tabs">
+                <!-- Les onglets seront créés dynamiquement -->
+              </div>
+            </div>
+            
+            <div class="dashboard-grid" id="dashboard-grid">
+              <!-- Grille vide, les widgets seront ajoutés après -->
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="widget-palette">
+        <div class="widget-card" draggable="true" data-widget-type="network">
+          <div class="widget-card-visual network-visual">
+            <div class="network-nodes">
+              <div class="network-node node-1"></div>
+              <div class="network-node node-2"></div>
+              <div class="network-node node-3"></div>
+              <div class="network-connection connection-1"></div>
+              <div class="network-connection connection-2"></div>
+            </div>
+          </div>
+          <div class="widget-card-title">Réseau</div>
+        </div>
+        
+        <div class="widget-card" draggable="true" data-widget-type="stats">
+          <div class="widget-card-visual stats-visual">
+            <div class="pie-chart">
+              <div class="pie-segment segment-1"></div>
+              <div class="pie-segment segment-2"></div>
+              <div class="pie-segment segment-3"></div>
+              <div class="pie-center"></div>
+            </div>
+          </div>
+          <div class="widget-card-title">Stats</div>
+        </div>
+        
+        <div class="widget-card" draggable="true" data-widget-type="security">
+          <div class="widget-card-visual security-visual">
+            <div class="shield-container">
+              <div class="shield-outer"></div>
+              <div class="shield-inner"></div>
+              <div class="security-pulse"></div>
+            </div>
+          </div>
+          <div class="widget-card-title">Sécurité</div>
+        </div>
+        
+        <div class="widget-card" draggable="true" data-widget-type="logs">
+          <div class="widget-card-visual logs-visual">
+            <div class="logs-container">
+              <div class="log-line line-1"></div>
+              <div class="log-line line-2"></div>
+              <div class="log-line line-3"></div>
+              <div class="log-line line-4"></div>
+              <div class="log-cursor"></div>
+            </div>
+          </div>
+          <div class="widget-card-title">Logs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section Exploration Réseau -->
+<section class="network-exploration-section">
+  <div class="network-exploration-container">
+    <h2 class="network-exploration-title">Exploration réseau simplifiée</h2>
+    
+    <div class="network-exploration-subtitle">
+      <p>Découvrez automatiquement tous les équipements de votre infrastructure grâce à notre constructeur Nmap guidé et visualisez vos actifs dans un tableau d'adressage complet.</p>
+    </div>
+    
+    <div class="network-table-container">
+      <div class="table-header">
+        <h3>Tableau d'adressage IP</h3>
+        <div class="table-actions">
+          <button class="add-address-btn" onclick="openAddAddressModal()">
+            <i class="fas fa-plus"></i>
+            Ajouter une adresse
+          </button>
+                  <div class="scan-btn-container">
+          <button class="scan-btn" onclick="openNmapModal()">
+            <i class="fas fa-search"></i>
+            Nouveau scan
+          </button>
+          <div class="ripple-animation"></div>
+        </div>
+        </div>
+      </div>
+      
+              <div class="network-table-wrapper" id="network-table-wrapper">
+        <!-- État vide - les sections de réseau seront créées dynamiquement pendant le scan -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-state-content">
+            <i class="fas fa-search"></i>
+            <h3>Aucun réseau découvert</h3>
+            <p>Lancez un scan pour découvrir automatiquement les équipements de votre infrastructure</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Network Mapping Section -->
+<section class="network-mapping-section">
+  <div class="network-mapping-container">
+    <!-- Titre de la section -->
+    <h2 class="mapping-title">Cartographie intelligente de votre infrastructure</h2>
+    
+    <!-- Contenu principal en 3 colonnes équilibrées -->
+    <div class="mapping-content">
+      <div class="mapping-text-left">
+        <div class="mapping-description">
+          <h3 class="feature-section-title">
+            <i class="fas fa-chart-network"></i>
+            Analyse intelligente
+          </h3>
+          <p class="feature-paragraph">
+            Notre moteur d'analyse <strong>traite automatiquement</strong> vos données de scan pour identifier :
+          </p>
+          
+          <div class="feature-list">
+            <div class="feature-point">
+              <i class="fas fa-sitemap"></i>
+              <div class="feature-content">
+                <span class="feature-title">Topologie réseau</span>
+                <span class="feature-desc">Détection automatique des routeurs, switchs et segments</span>
+              </div>
+            </div>
+            <div class="feature-point">
+              <i class="fas fa-shield-alt"></i>
+              <div class="feature-content">
+                <span class="feature-title">Points de sécurité</span>
+                <span class="feature-desc">Identification des équipements critiques et vulnérabilités</span>
+              </div>
+            </div>
+            <div class="feature-point">
+              <i class="fas fa-layer-group"></i>
+              <div class="feature-content">
+                <span class="feature-title">Segmentation VLAN</span>
+                <span class="feature-desc">Classification automatique par domaines réseau</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mapping-screen">
+        <div class="mapping-mockup">
+          <div class="mapping-grid" id="mapping-grid">
+            <div id="networkMap" class="map-placeholder">
+              <p>La cartographie réseau apparaîtra ici après le scan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mapping-text-right">
+        <div class="mapping-description">
+          <h3 class="feature-section-title">
+            <i class="fas fa-eye"></i>
+            Visualisation avancée
+          </h3>
+          <p class="feature-paragraph">
+            <strong>Visualisez votre infrastructure</strong> avec notre système de cartographie temps réel :
+          </p>
+          
+          <div class="feature-list">
+            <div class="feature-point">
+              <i class="fas fa-route"></i>
+              <div class="feature-content">
+                <span class="feature-title">Chemins de données</span>
+                <span class="feature-desc">Tracé des flux d'information entre équipements</span>
+              </div>
+            </div>
+            <div class="feature-point">
+              <i class="fas fa-project-diagram"></i>
+              <div class="feature-content">
+                <span class="feature-title">Relations dynamiques</span>
+                <span class="feature-desc">Mise à jour automatique des connexions découvertes</span>
+              </div>
+            </div>
+            <div class="feature-point">
+              <i class="fas fa-search-plus"></i>
+              <div class="feature-content">
+                <span class="feature-title">Zoom interactif</span>
+                <span class="feature-desc">Exploration détaillée par segment réseau</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Bouton de cartographie centré sous la map -->
+    <div class="mapping-btn-container">
+      <div id="mappingBtnHelp" class="mapping-btn-help">
+        Lancez d'abord un scan pour activer la cartographie.
+      </div>
+      <button id="startMappingBtn" class="mapping-btn" disabled>
+        <i class="fas fa-project-diagram"></i>
+        Créer le réseau à partir du tableau d'IP
+        <div class="btn-glow"></div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Section Rapports Automatisés -->
+<section class="automated-reports-section">
+  <div class="automated-reports-container">
+    <!-- Titre de la section -->
+    <h2 class="reports-title">Rapports automatisés intelligents</h2>
+    
+    <!-- Sous-titre descriptif -->
+    <div class="reports-subtitle">
+      <p>Créez et configurez des rapports personnalisés en quelques clics. Notre assistant intelligent vous guide à travers chaque étape pour des rapports parfaitement adaptés à vos besoins.</p>
+    </div>
+    
+    <!-- Bouton principal de création -->
+    <div class="reports-main-action">
+      <button class="create-report-btn" onclick="openReportWizard()">
+        <div class="btn-icon-wrapper">
+          <i class="fas fa-plus"></i>
+        </div>
+        <div class="btn-content">
+          <span class="btn-title">Créer un nouveau rapport</span>
+          <span class="btn-subtitle">Assistant guidé en 7 étapes</span>
+        </div>
+        <div class="btn-arrow">
+          <i class="fas fa-arrow-right"></i>
+        </div>
+      </button>
+    </div>
+    
+    <!-- Statistiques rapides -->
+    <div class="reports-stats">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-file-alt"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-number">12</span>
+          <span class="stat-label">Rapports créés</span>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-number">3</span>
+          <span class="stat-label">Rapports programmés</span>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-number">24</span>
+          <span class="stat-label">Destinataires actifs</span>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-number">Lun 08:00</span>
+          <span class="stat-label">Prochain envoi</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Templates rapides -->
+    <div class="quick-templates">
+      <h3>Templates rapides</h3>
+      <div class="templates-row">
+        <div class="quick-template" onclick="openReportWizard('executive')">
+          <div class="template-icon">
+            <i class="fas fa-crown"></i>
+          </div>
+          <span class="template-name">Rapport exécutif</span>
+        </div>
+        
+        <div class="quick-template" onclick="openReportWizard('technical')">
+          <div class="template-icon">
+            <i class="fas fa-wrench"></i>
+          </div>
+          <span class="template-name">Rapport technique</span>
+        </div>
+        
+        <div class="quick-template" onclick="openReportWizard('security')">
+          <div class="template-icon">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <span class="template-name">Audit sécurité</span>
+        </div>
+        
+        <div class="quick-template" onclick="openReportWizard('custom')">
+          <div class="template-icon">
+            <i class="fas fa-palette"></i>
+          </div>
+          <span class="template-name">Personnalisé</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Modal Wizard de création de rapport -->
+<div id="reportWizardModal" class="modal-overlay report-wizard">
+  <div class="modal-container wizard-container">
+    <div class="modal-header wizard-header">
+      <h3>Assistant de création de rapport</h3>
+      <button class="modal-close" onclick="closeReportWizard()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <!-- Barre de progression -->
+    <div class="wizard-progress">
+      <div class="progress-bar">
+        <div class="progress-fill" id="wizardProgressFill"></div>
+      </div>
+      <div class="progress-steps">
+        <div class="progress-step active" data-step="1">
+          <div class="step-circle">1</div>
+          <span>Configuration</span>
+        </div>
+        <div class="progress-step" data-step="2">
+          <div class="step-circle">2</div>
+          <span>Planification</span>
+        </div>
+        <div class="progress-step" data-step="3">
+          <div class="step-circle">3</div>
+          <span>Modules</span>
+        </div>
+        <div class="progress-step" data-step="4">
+          <div class="step-circle">4</div>
+          <span>Destinataires</span>
+        </div>
+        <div class="progress-step" data-step="5">
+          <div class="step-circle">5</div>
+          <span>Email</span>
+        </div>
+        <div class="progress-step" data-step="6">
+          <div class="step-circle">6</div>
+          <span>Format</span>
+        </div>
+        <div class="progress-step" data-step="7">
+          <div class="step-circle">7</div>
+          <span>Résumé</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wizard-content">
+      <!-- Étape 1: Configuration de base -->
+      <div class="wizard-step active" data-step="1">
+        <div class="step-header">
+          <h4>Configuration de base</h4>
+          <p>Définissez les paramètres principaux de votre rapport</p>
+        </div>
+        
+        <div class="step-form">
+          <div class="form-group">
+            <label for="reportName">Nom du rapport *</label>
+            <input type="text" id="reportName" placeholder="Ex: Rapport réseau hebdomadaire" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Template de départ</label>
+            <div class="template-selection">
+              <div class="template-option" data-template="executive">
+                <div class="template-icon">
+                  <i class="fas fa-crown"></i>
+                </div>
+                <div class="template-info">
+                  <span class="template-title">Rapport exécutif</span>
+                  <span class="template-desc">Vue stratégique, 8 pages</span>
+                </div>
+              </div>
+              
+              <div class="template-option" data-template="technical">
+                <div class="template-icon">
+                  <i class="fas fa-wrench"></i>
+                </div>
+                <div class="template-info">
+                  <span class="template-title">Rapport technique</span>
+                  <span class="template-desc">Détails techniques, 25 pages</span>
+                </div>
+              </div>
+              
+              <div class="template-option" data-template="security">
+                <div class="template-icon">
+                  <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="template-info">
+                  <span class="template-title">Audit sécurité</span>
+                  <span class="template-desc">Conformité, 15 pages</span>
+                </div>
+              </div>
+              
+              <div class="template-option selected" data-template="custom">
+                <div class="template-icon">
+                  <i class="fas fa-palette"></i>
+                </div>
+                <div class="template-info">
+                  <span class="template-title">Personnalisé</span>
+                  <span class="template-desc">Configuration libre</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Niveau de détail</label>
+            <div class="detail-level">
+              <div class="level-option" data-level="summary">
+                <i class="fas fa-eye"></i>
+                <span>Synthèse</span>
+              </div>
+              <div class="level-option selected" data-level="standard">
+                <i class="fas fa-list"></i>
+                <span>Standard</span>
+              </div>
+              <div class="level-option" data-level="detailed">
+                <i class="fas fa-microscope"></i>
+                <span>Détaillé</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Étape 2: Planification -->
+      <div class="wizard-step" data-step="2">
+        <div class="step-header">
+          <h4>Planification & Périodicité</h4>
+          <p>Définissez quand et à quelle fréquence générer ce rapport</p>
+        </div>
+        
+        <div class="step-form">
+          <div class="form-group">
+            <label>Type d'exécution</label>
+            <div class="execution-type">
+              <div class="exec-option selected" data-type="now">
+                <div class="exec-icon">
+                  <i class="fas fa-play"></i>
+                </div>
+                <div class="exec-info">
+                  <span class="exec-title">Maintenant</span>
+                  <span class="exec-desc">Génération immédiate</span>
+                </div>
+              </div>
+              
+              <div class="exec-option" data-type="scheduled">
+                <div class="exec-icon">
+                  <i class="fas fa-calendar"></i>
+                </div>
+                <div class="exec-info">
+                  <span class="exec-title">Programmé</span>
+                  <span class="exec-desc">Exécution à une date précise</span>
+                </div>
+              </div>
+              
+              <div class="exec-option" data-type="recurring">
+                <div class="exec-icon">
+                  <i class="fas fa-repeat"></i>
+                </div>
+                <div class="exec-info">
+                  <span class="exec-title">Récurrent</span>
+                  <span class="exec-desc">Automatique périodique</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="schedule-config" style="display: none;">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scheduleDate">Date</label>
+                <input type="date" id="scheduleDate">
+              </div>
+              <div class="form-group">
+                <label for="scheduleTime">Heure</label>
+                <input type="time" id="scheduleTime" value="08:00">
+              </div>
+            </div>
+          </div>
+          
+          <div class="recurring-config" style="display: none;">
+            <div class="form-group">
+              <label>Fréquence</label>
+              <div class="frequency-grid">
+                <div class="freq-option" data-freq="daily">
+                  <i class="fas fa-sun"></i>
+                  <span>Quotidien</span>
+                </div>
+                <div class="freq-option selected" data-freq="weekly">
+                  <i class="fas fa-calendar-week"></i>
+                  <span>Hebdomadaire</span>
+                </div>
+                <div class="freq-option" data-freq="monthly">
+                  <i class="fas fa-calendar-alt"></i>
+                  <span>Mensuel</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="weekly-config">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Jour de la semaine</label>
+                  <select id="weekDay">
+                    <option value="1" selected>Lundi</option>
+                    <option value="2">Mardi</option>
+                    <option value="3">Mercredi</option>
+                    <option value="4">Jeudi</option>
+                    <option value="5">Vendredi</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="recurringTime">Heure</label>
+                  <input type="time" id="recurringTime" value="08:00">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Étape 3: Modules & Contenu -->
+      <div class="wizard-step" data-step="3">
+        <div class="step-header">
+          <h4>Modules & Contenu</h4>
+          <p>Sélectionnez les modules à inclure et définissez la période des données</p>
+        </div>
+        
+        <div class="step-form">
+          <div class="form-group">
+            <label>Modules disponibles</label>
+            <div class="modules-selection">
+              <div class="module-card enabled" data-module="network">
+                <div class="module-header">
+                  <div class="module-icon">
+                    <i class="fas fa-sitemap"></i>
+                  </div>
+                  <div class="module-toggle active"></div>
+                </div>
+                <div class="module-info">
+                  <span class="module-name">Cartographie réseau</span>
+                  <span class="module-desc">Topologie et équipements actifs</span>
+                </div>
+                <div class="module-preview">
+                  <i class="fas fa-eye"></i>
+                </div>
+              </div>
+              
+              <div class="module-card enabled" data-module="security">
+                <div class="module-header">
+                  <div class="module-icon">
+                    <i class="fas fa-shield-alt"></i>
+                  </div>
+                  <div class="module-toggle active"></div>
+                </div>
+                <div class="module-info">
+                  <span class="module-name">Analyse sécurité</span>
+                  <span class="module-desc">Vulnérabilités et conformité</span>
+                </div>
+                <div class="module-preview">
+                  <i class="fas fa-eye"></i>
+                </div>
+              </div>
+              
+              <div class="module-card enabled" data-module="traffic">
+                <div class="module-header">
+                  <div class="module-icon">
+                    <i class="fas fa-chart-line"></i>
+                  </div>
+                  <div class="module-toggle active"></div>
+                </div>
+                <div class="module-info">
+                  <span class="module-name">Statistiques trafic</span>
+                  <span class="module-desc">Bande passante et tendances</span>
+                </div>
+                <div class="module-preview">
+                  <i class="fas fa-eye"></i>
+                </div>
+              </div>
+              
+              <div class="module-card" data-module="performance">
+                <div class="module-header">
+                  <div class="module-icon">
+                    <i class="fas fa-tachometer-alt"></i>
+                  </div>
+                  <div class="module-toggle"></div>
+                </div>
+                <div class="module-info">
+                  <span class="module-name">KPIs performance</span>
+                  <span class="module-desc">Latence, disponibilité, throughput</span>
+                </div>
+                <div class="module-preview">
+                  <i class="fas fa-eye"></i>
+                </div>
+              </div>
+              
+              <div class="module-card" data-module="incidents">
+                <div class="module-header">
+                  <div class="module-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                  </div>
+                  <div class="module-toggle"></div>
+                </div>
+                <div class="module-info">
+                  <span class="module-name">Alertes & incidents</span>
+                  <span class="module-desc">Événements critiques</span>
+                </div>
+                <div class="module-preview">
+                  <i class="fas fa-eye"></i>
+                </div>
+              </div>
+              
+              <div class="module-card" data-module="changes">
+                <div class="module-header">
+                  <div class="module-icon">
+                    <i class="fas fa-history"></i>
+                  </div>
+                  <div class="module-toggle"></div>
+                </div>
+                <div class="module-info">
+                  <span class="module-name">Historique changes</span>
+                  <span class="module-desc">Modifications de configuration</span>
+                </div>
+                <div class="module-preview">
+                  <i class="fas fa-eye"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Période des données</label>
+            <div class="period-selection">
+              <div class="period-option" data-period="7">7 derniers jours</div>
+              <div class="period-option selected" data-period="30">30 derniers jours</div>
+              <div class="period-option" data-period="90">3 derniers mois</div>
+              <div class="period-option" data-period="custom">Période personnalisée</div>
+            </div>
+          </div>
+          
+          <div class="custom-period" style="display: none;">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="startDate">Date de début</label>
+                <input type="date" id="startDate">
+              </div>
+              <div class="form-group">
+                <label for="endDate">Date de fin</label>
+                <input type="date" id="endDate">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Étape 4: Destinataires -->
+      <div class="wizard-step" data-step="4">
+        <div class="step-header">
+          <h4>Destinataires</h4>
+          <p>Définissez qui recevra ce rapport</p>
+        </div>
+        
+        <div class="step-form">
+          <div class="form-group">
+            <label>Groupes prédéfinis</label>
+            <div class="groups-selection">
+              <div class="group-card" data-group="direction">
+                <div class="group-header">
+                  <div class="group-icon">
+                    <i class="fas fa-users-cog"></i>
+                  </div>
+                  <div class="group-checkbox">
+                    <input type="checkbox" id="groupDirection" checked>
+                    <label for="groupDirection"></label>
+                  </div>
+                </div>
+                <div class="group-info">
+                  <span class="group-name">Direction IT</span>
+                  <span class="group-count">3 personnes</span>
+                </div>
+                <div class="group-members">
+                  <span class="member-email">directeur.it@company.com</span>
+                  <span class="member-email">manager.reseau@company.com</span>
+                  <span class="member-email">responsable.sec@company.com</span>
+                </div>
+              </div>
+              
+              <div class="group-card" data-group="technical">
+                <div class="group-header">
+                  <div class="group-icon">
+                    <i class="fas fa-tools"></i>
+                  </div>
+                  <div class="group-checkbox">
+                    <input type="checkbox" id="groupTechnical">
+                    <label for="groupTechnical"></label>
+                  </div>
+                </div>
+                <div class="group-info">
+                  <span class="group-name">Équipe technique</span>
+                  <span class="group-count">5 personnes</span>
+                </div>
+                <div class="group-members">
+                  <span class="member-email">admin.reseau@company.com</span>
+                  <span class="member-email">tech.support@company.com</span>
+                  <span class="member-email">maintien.infra@company.com</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Destinataires personnalisés</label>
+            <div class="custom-recipients">
+              <div class="recipient-input-group">
+                <input type="email" placeholder="email@entreprise.com" class="recipient-email">
+                <select class="recipient-type">
+                  <option value="to">Principal</option>
+                  <option value="cc">Copie</option>
+                  <option value="bcc">Copie cachée</option>
+                </select>
+                <button type="button" class="add-recipient-btn">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+              
+              <div class="recipients-list">
+                <!-- Les destinataires ajoutés apparaîtront ici -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Étape 5: Paramètres d'envoi -->
+      <div class="wizard-step" data-step="5">
+        <div class="step-header">
+          <h4>Paramètres d'envoi</h4>
+          <p>Configurez l'email qui accompagnera votre rapport</p>
+        </div>
+        
+        <div class="step-form">
+          <div class="form-group">
+            <label for="emailSubject">Objet de l'email *</label>
+            <input type="text" id="emailSubject" placeholder="[NetworkManager] Rapport {{report_name}} - {{date}}" value="[NetworkManager] Rapport réseau - {{date}}">
+            <div class="variables-help">
+              <span class="help-text">Variables disponibles: {{report_name}}, {{date}}, {{period}}</span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="emailBody">Corps du message</label>
+            <textarea id="emailBody" rows="8" placeholder="Bonjour,
+
+Veuillez trouver ci-joint le rapport {{report_name}} pour la période {{period}}.
+
+Ce rapport contient :
+- Cartographie réseau mise à jour
+- Analyse des vulnérabilités détectées
+- Statistiques de trafic réseau
+
+N'hésitez pas à me contacter pour toute question.
+
+Cordialement,
+NetworkManager">Bonjour,
+
+Veuillez trouver ci-joint le rapport réseau pour la période {{period}}.
+
+Ce rapport contient une vue d'ensemble de l'infrastructure réseau incluant la cartographie mise à jour, l'analyse de sécurité et les statistiques de performance.
+
+Cordialement,
+L'équipe NetworkManager</textarea>
+          </div>
+          
+          <div class="form-group">
+            <label>Options d'envoi</label>
+            <div class="sending-options">
+              <div class="option-card selected" data-option="attachment">
+                <div class="option-icon">
+                  <i class="fas fa-paperclip"></i>
+                </div>
+                <div class="option-info">
+                  <span class="option-title">Pièce jointe</span>
+                  <span class="option-desc">Fichier joint à l'email</span>
+                </div>
+              </div>
+              
+              <div class="option-card" data-option="link">
+                <div class="option-icon">
+                  <i class="fas fa-link"></i>
+                </div>
+                <div class="option-info">
+                  <span class="option-title">Lien de téléchargement</span>
+                  <span class="option-desc">URL sécurisée (expire en 7 jours)</span>
+                </div>
+              </div>
+              
+              <div class="option-card" data-option="both">
+                <div class="option-icon">
+                  <i class="fas fa-globe"></i>
+                </div>
+                <div class="option-info">
+                  <span class="option-title">Les deux</span>
+                  <span class="option-desc">Pièce jointe + lien</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Étape 6: Format & Présentation -->
+      <div class="wizard-step" data-step="6">
+        <div class="step-header">
+          <h4>Format & Présentation</h4>
+          <p>Choisissez le format et l'apparence de votre rapport</p>
+        </div>
+        
+        <div class="step-form">
+          <div class="form-group">
+            <label>Format de fichier</label>
+            <div class="format-selection">
+              <div class="format-card selected" data-format="pdf">
+                <div class="format-icon">
+                  <i class="fas fa-file-pdf"></i>
+                </div>
+                <div class="format-info">
+                  <span class="format-title">PDF</span>
+                  <span class="format-desc">Portable, mise en page fixe</span>
+                  <span class="format-size">~3.2 MB</span>
+                </div>
+              </div>
+              
+              <div class="format-card" data-format="html">
+                <div class="format-icon">
+                  <i class="fas fa-globe"></i>
+                </div>
+                <div class="format-info">
+                  <span class="format-title">HTML</span>
+                  <span class="format-desc">Interactif, navigation web</span>
+                  <span class="format-size">~1.8 MB</span>
+                </div>
+              </div>
+              
+              <div class="format-card" data-format="excel">
+                <div class="format-icon">
+                  <i class="fas fa-file-excel"></i>
+                </div>
+                <div class="format-info">
+                  <span class="format-title">Excel</span>
+                  <span class="format-desc">Données exploitables</span>
+                  <span class="format-size">~2.1 MB</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="pdf-options">
+            <div class="form-group">
+              <label>Options PDF</label>
+              <div class="pdf-settings">
+                <div class="setting-row">
+                  <label for="pdfOrientation">Orientation</label>
+                  <select id="pdfOrientation">
+                    <option value="portrait" selected>Portrait</option>
+                    <option value="landscape">Paysage</option>
+                  </select>
+                </div>
+                
+                <div class="setting-row">
+                  <label>
+                    <input type="checkbox" id="includeLogo" checked>
+                    Inclure le logo entreprise
+                  </label>
+                </div>
+                
+                <div class="setting-row">
+                  <label>
+                    <input type="checkbox" id="addWatermark">
+                    Ajouter un filigrane "Confidentiel"
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Langue du rapport</label>
+            <div class="language-selection">
+              <div class="lang-option selected" data-lang="fr">
+                <span class="flag">🇫🇷</span>
+                <span>Français</span>
+              </div>
+              <div class="lang-option" data-lang="en">
+                <span class="flag">🇬🇧</span>
+                <span>Anglais</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Étape 7: Résumé & Aperçu -->
+      <div class="wizard-step" data-step="7">
+        <div class="step-header">
+          <h4>Résumé & Aperçu</h4>
+          <p>Vérifiez votre configuration avant la génération</p>
+        </div>
+        
+        <div class="step-form">
+          <div class="summary-grid">
+            <div class="summary-card">
+              <h5><i class="fas fa-cog"></i> Configuration</h5>
+              <div class="summary-item">
+                <span class="label">Nom:</span>
+                <span class="value" id="summaryName">-</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">Template:</span>
+                <span class="value" id="summaryTemplate">-</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">Niveau:</span>
+                <span class="value" id="summaryLevel">-</span>
+              </div>
+            </div>
+            
+            <div class="summary-card">
+              <h5><i class="fas fa-calendar"></i> Planification</h5>
+              <div class="summary-item">
+                <span class="label">Type:</span>
+                <span class="value" id="summaryExecution">-</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">Fréquence:</span>
+                <span class="value" id="summaryFrequency">-</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">Prochaine exécution:</span>
+                <span class="value" id="summaryNext">-</span>
+              </div>
+            </div>
+            
+            <div class="summary-card">
+              <h5><i class="fas fa-puzzle-piece"></i> Contenu</h5>
+              <div class="summary-item">
+                <span class="label">Modules sélectionnés:</span>
+                <span class="value" id="summaryModules">-</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">Période:</span>
+                <span class="value" id="summaryPeriod">-</span>
+              </div>
+            </div>
+            
+            <div class="summary-card">
+              <h5><i class="fas fa-users"></i> Destinataires</h5>
+              <div class="summary-item">
+                <span class="label">Nombre total:</span>
+                <span class="value" id="summaryRecipients">-</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">Groupes:</span>
+                <span class="value" id="summaryGroups">-</span>
+              </div>
+            </div>
+            
+            <div class="summary-card">
+              <h5><i class="fas fa-file"></i> Format</h5>
+              <div class="summary-item">
+                <span class="label">Type:</span>
+                <span class="value" id="summaryFormat">-</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">Taille estimée:</span>
+                <span class="value" id="summarySize">-</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">Pages estimées:</span>
+                <span class="value" id="summaryPages">-</span>
+              </div>
+            </div>
+            
+            <div class="summary-card">
+              <h5><i class="fas fa-clock"></i> Estimation</h5>
+              <div class="summary-item">
+                <span class="label">Temps de génération:</span>
+                <span class="value" id="summaryTime">~45 secondes</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">Coût estimé:</span>
+                <span class="value">Inclus dans l'abonnement</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="preview-section">
+            <h5><i class="fas fa-eye"></i> Aperçu du rapport</h5>
+            <div class="report-preview-mini">
+              <div class="preview-header">
+                <span class="preview-title" id="previewTitle">Rapport réseau</span>
+                <span class="preview-date">{{date}}</span>
+              </div>
+              <div class="preview-sections" id="previewSections">
+                <!-- Les sections sélectionnées apparaîtront ici -->
+              </div>
+            </div>
+            
+            <button class="preview-full-btn" onclick="generateFullPreview()">
+              <i class="fas fa-search-plus"></i>
+              Aperçu complet
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Navigation du wizard -->
+    <div class="wizard-navigation">
+      <div class="nav-left">
+        <button class="btn-wizard-secondary" onclick="previousWizardStep()" id="wizardPrevBtn" disabled>
+          <i class="fas fa-arrow-left"></i>
+          Précédent
+        </button>
+      </div>
+      
+      <div class="nav-center">
+        <span class="step-indicator">
+          Étape <span id="currentStepNum">1</span> sur 7
+        </span>
+      </div>
+      
+      <div class="nav-right">
+        <button class="btn-wizard-primary" onclick="nextWizardStep()" id="wizardNextBtn">
+          Suivant
+          <i class="fas fa-arrow-right"></i>
+        </button>
+        
+        <button class="btn-wizard-success" onclick="finalizeReport()" id="wizardFinishBtn" style="display: none;">
+          <i class="fas fa-check"></i>
+          Créer le rapport
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nmap -->
+<div id="nmapModal" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3>Constructeur de scan Nmap</h3>
+      <button class="modal-close" onclick="closeNmapModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-content">
+      <!-- Progress Steps -->
+      <div class="progress-steps">
+        <div class="progress-step active" data-step="1">
+          <div class="step-circle">1</div>
+          <span>Cibles</span>
+        </div>
+        <div class="progress-step" data-step="2">
+          <div class="step-circle">2</div>
+          <span>Options</span>
+        </div>
+        <div class="progress-step" data-step="3">
+          <div class="step-circle">3</div>
+          <span>Commande</span>
+        </div>
+      </div>
+
+      <div class="scan-steps">
+        <!-- Étape 1: Définition des cibles -->
+        <div class="step active" data-step="1">
+          <div class="step-content">
+            <h4>Définition des cibles</h4>
+            <p>Ajoutez une ou plusieurs cibles à scanner</p>
+            
+            <div class="targets-list" id="targetsList">
+              <!-- Les cibles ajoutées apparaîtront ici -->
+              <div class="target-input-inline">
+                <div class="ip-blocks">
+                  <input type="text" class="ip-block" maxlength="3" placeholder="192" id="ip1">
+                  <span class="ip-separator">.</span>
+                  <input type="text" class="ip-block" maxlength="3" placeholder="168" id="ip2">
+                  <span class="ip-separator">.</span>
+                  <input type="text" class="ip-block" maxlength="3" placeholder="1" id="ip3">
+                  <span class="ip-separator">.</span>
+                  <input type="text" class="ip-block" maxlength="3" placeholder="0" id="ip4">
+                  <span class="suffix-toggle" id="suffixToggle" onclick="toggleSuffixType()">/</span>
+                  <input type="text" class="suffix-input" maxlength="3" placeholder="24" id="suffix">
+                </div>
+                <button class="add-target-inline" onclick="addTargetInline()">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Étape 2: Sélection des flags Nmap -->
+        <div class="step" data-step="2">
+          <div class="step-content">
+            <h4>Options de scan Nmap</h4>
+            <p>Sélectionnez les flags appropriés pour votre scan</p>
+            
+            <!-- Actions pour les flags -->
+            <div class="flag-actions">
+              <button class="btn-secondary" onclick="resetFlags()">
+                <i class="fas fa-undo"></i>
+                Réinitialiser
+              </button>
+              <button class="btn-secondary" onclick="getRecommendations()">
+                <i class="fas fa-lightbulb"></i>
+                Recommandations
+              </button>
+            </div>
+            
+            <div class="nmap-flags-grid">
+              <!-- Catégorie: Type de scan -->
+              <div class="flag-category">
+                <h5>Type de scan</h5>
+                <div class="flags-group">
+                  <label class="flag-option" data-tooltip="Scan TCP SYN - Scan furtif rapide qui n'établit pas de connexion complète">
+                    <input type="checkbox" name="flag" value="-sS" checked>
+                    <span class="flag-name">-sS</span>
+                    <span class="flag-desc">TCP SYN scan</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Scan UDP - Détecte les services UDP ouverts (plus lent)">
+                    <input type="checkbox" name="flag" value="-sU">
+                    <span class="flag-name">-sU</span>
+                    <span class="flag-desc">UDP scan</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Ping scan - Découvre uniquement les hôtes actifs sans scanner les ports">
+                    <input type="checkbox" name="flag" value="-sn">
+                    <span class="flag-name">-sn</span>
+                    <span class="flag-desc">Ping scan only</span>
+                  </label>
+                </div>
+              </div>
+              
+              <!-- Catégorie: Détection -->
+              <div class="flag-category">
+                <h5>Détection</h5>
+                <div class="flags-group">
+                  <label class="flag-option" data-tooltip="Détection OS - Tente d'identifier le système d'exploitation cible">
+                    <input type="checkbox" name="flag" value="-O">
+                    <span class="flag-name">-O</span>
+                    <span class="flag-desc">Détection OS</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Détection de version - Identifie les versions des services sur les ports ouverts">
+                    <input type="checkbox" name="flag" value="-sV">
+                    <span class="flag-name">-sV</span>
+                    <span class="flag-desc">Détection version</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Scan agressif - Combine -O, -sV, -sC et --traceroute">
+                    <input type="checkbox" name="flag" value="-A">
+                    <span class="flag-name">-A</span>
+                    <span class="flag-desc">Scan agressif</span>
+                  </label>
+                </div>
+              </div>
+              
+              <!-- Catégorie: Ports -->
+              <div class="flag-category">
+                <h5>Sélection de ports</h5>
+                <div class="flags-group">
+                  <label class="flag-option" data-tooltip="Scan rapide - Scanne uniquement les 100 ports les plus courants">
+                    <input type="checkbox" name="flag" value="-F">
+                    <span class="flag-name">-F</span>
+                    <span class="flag-desc">Scan rapide</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Tous les ports - Scanne tous les 65535 ports TCP">
+                    <input type="checkbox" name="flag" value="-p-">
+                    <span class="flag-name">-p-</span>
+                    <span class="flag-desc">Tous les ports</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Top ports - Scanne les 1000 ports les plus courants">
+                    <input type="checkbox" name="flag" value="--top-ports 1000">
+                    <span class="flag-name">--top-ports</span>
+                    <span class="flag-desc">Top 1000 ports</span>
+                  </label>
+                </div>
+              </div>
+              
+              <!-- Catégorie: Timing -->
+              <div class="flag-category">
+                <h5>Vitesse & Discrétion</h5>
+                <div class="flags-group">
+                  <label class="flag-option" data-tooltip="Timing paranoïde - Très lent mais extrêmement discret">
+                    <input type="radio" name="timing" value="-T0">
+                    <span class="flag-name">-T0</span>
+                    <span class="flag-desc">Paranoïde</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Timing furtif - Lent mais discret">
+                    <input type="radio" name="timing" value="-T1">
+                    <span class="flag-name">-T1</span>
+                    <span class="flag-desc">Furtif</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Timing poli - Respectueux mais efficace">
+                    <input type="radio" name="timing" value="-T2">
+                    <span class="flag-name">-T2</span>
+                    <span class="flag-desc">Poli</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Timing normal - Équilibre entre vitesse et discrétion (par défaut)">
+                    <input type="radio" name="timing" value="-T3" checked>
+                    <span class="flag-name">-T3</span>
+                    <span class="flag-desc">Normal</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Timing agressif - Rapide, assume une connexion réseau rapide">
+                    <input type="radio" name="timing" value="-T4">
+                    <span class="flag-name">-T4</span>
+                    <span class="flag-desc">Agressif</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Timing insensé - Très rapide mais peut manquer des résultats">
+                    <input type="radio" name="timing" value="-T5">
+                    <span class="flag-name">-T5</span>
+                    <span class="flag-desc">Insensé</span>
+                  </label>
+                </div>
+              </div>
+              
+              <!-- Catégorie: Scripts -->
+              <div class="flag-category">
+                <h5>Scripts NSE</h5>
+                <div class="flags-group">
+                  <label class="flag-option" data-tooltip="Scripts par défaut - Exécute les scripts NSE considérés comme sûrs et utiles">
+                    <input type="checkbox" name="flag" value="-sC">
+                    <span class="flag-name">-sC</span>
+                    <span class="flag-desc">Scripts par défaut</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Scripts de vulnérabilité - Recherche des vulnérabilités connues">
+                    <input type="checkbox" name="flag" value="--script vuln">
+                    <span class="flag-name">--script vuln</span>
+                    <span class="flag-desc">Détection vulnérabilités</span>
+                  </label>
+                  <label class="flag-option" data-tooltip="Scripts de reconnaissance - Collecte d'informations approfondies">
+                    <input type="checkbox" name="flag" value="--script discovery">
+                    <span class="flag-name">--script discovery</span>
+                    <span class="flag-desc">Reconnaissance</span>
+                  </label>
+                </div>
+              </div>
+              
+              <!-- Catégorie: Options avancées -->
+              <div class="flag-category">
+                <h5>Options avancées</h5>
+                <div class="flags-group">
+                  <label class="flag-option" data-tooltip="Fragmentation - Divise les paquets pour éviter la détection par les firewalls">
+                    <input type="checkbox" name="flag" value="-f">
+                    <span class="flag-name">-f</span>
+                    <span class="flag-desc">Fragmentation</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Étape 3: Récapitulatif et commande -->
+        <div class="step" data-step="3">
+          <div class="step-content">
+            <h4>Récapitulatif et commande</h4>
+            <p>Vérifiez votre configuration et lancez le scan</p>
+            
+            <!-- Résumé des cibles -->
+            <div class="summary-section">
+              <h5>Cibles sélectionnées</h5>
+              <div class="targets-summary" id="targetsSummary">
+                <!-- Résumé des cibles -->
+              </div>
+            </div>
+            
+            <!-- Commande générée -->
+            <div class="command-section">
+              <h5>Commande Nmap générée</h5>
+              <div class="terminal-window">
+                <div class="terminal-header">
+                  <div class="terminal-controls">
+                    <span class="terminal-btn close"></span>
+                    <span class="terminal-btn minimize"></span>
+                    <span class="terminal-btn maximize"></span>
+                  </div>
+                  <div class="terminal-title">Terminal</div>
+                </div>
+                <div class="terminal-body">
+                  <div class="terminal-line">
+                    <span class="terminal-prompt">user@networkmanager:~$</span>
+                    <input type="text" class="terminal-input" id="nmapCommand" readonly>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="command-actions">
+                <button class="btn-secondary" onclick="editCommand()">
+                  <i class="fas fa-edit"></i>
+                  Modifier
+                </button>
+                <button class="btn-secondary" onclick="copyNmapCommand()">
+                  <i class="fas fa-copy"></i>
+                  Copier
+                </button>
+                <button class="btn-success" onclick="executeNmapScan()">
+                  <i class="fas fa-play"></i>
+                  Exécuter le scan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="step-navigation">
+        <button class="btn-secondary" onclick="previousStep()" id="prevBtn" disabled>
+          <i class="fas fa-arrow-left"></i>
+          Précédent
+        </button>
+        <button class="btn-primary" onclick="nextStep()" id="nextBtn">
+          Suivant
+          <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%= javascript_include_tag 'home' %>
+
+<script>
+console.log('🚀 Script inline chargé');
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('🚀 DOM ready');
+  
+  // Test direct des éléments
+  const networkMap = document.getElementById('networkMap');
+  const mappingBtn = document.getElementById('startMappingBtn');
+  
+  console.log('🔍 networkMap trouvé:', !!networkMap);
+  console.log('🔍 mappingBtn trouvé:', !!mappingBtn);
+  
+  if (networkMap) {
+    console.log('🔍 networkMap classes:', networkMap.className);
+    console.log('🔍 networkMap parent:', networkMap.parentElement);
+  }
+  
+  if (mappingBtn) {
+    console.log('🔍 mappingBtn disabled:', mappingBtn.disabled);
+    console.log('🔍 mappingBtn classes:', mappingBtn.className);
+    
+    // Test direct du clic avec appel de la vraie fonction
+    mappingBtn.addEventListener('click', function() {
+      console.log('🖱️ CLIC DIRECT DETECTE!');
+      
+      // Appeler directement la fonction startNetworkMapping
+      if (typeof startNetworkMapping === 'function') {
+        console.log('🚀 Calling startNetworkMapping from direct listener...');
+        startNetworkMapping();
+      } else {
+        console.error('❌ startNetworkMapping function not found');
+        if (networkMap) {
+          networkMap.innerHTML = '<div style="color: white; padding: 20px; background: red;">startNetworkMapping function not found!</div>';
+        }
+      }
+    });
+  }
+  
+  // Forcer l'initialisation si nécessaire
+  if (typeof initNetworkMapping === 'function') {
+    console.log('🚀 initNetworkMapping trouvé, initialisation...');
+    initNetworkMapping();
+  } else {
+    console.log('❌ initNetworkMapping non trouvé');
+  }
+});
+</script> 
