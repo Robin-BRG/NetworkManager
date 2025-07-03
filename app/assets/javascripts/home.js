@@ -9663,7 +9663,7 @@ function resetWizard() {
     emailSubject: '[NetworkManager] Rapport réseau - {{date}}',
     emailBody: 'Bonjour,\n\nVeuillez trouver ci-joint le rapport réseau pour la période {{period}}.\n\nCe rapport contient une vue d\'ensemble de l\'infrastructure réseau incluant la cartographie mise à jour, l\'analyse de sécurité et les statistiques de performance.\n\nCordialement,\nL\'équipe NetworkManager',
     sendingOption: 'attachment',
-    format: 'pdf',
+    formats: ['pdf'],
     pdfOrientation: 'portrait',
     includeLogo: true,
     addWatermark: false,
@@ -9686,9 +9686,7 @@ function applyTemplate(templateKey) {
   wizardData.detailLevel = template.detailLevel;
   
   // Mettre à jour les sélections visuelles
-  updateTemplateSelection();
   updateModuleSelection();
-  updateDetailLevelSelection();
 }
 
 // Navigation vers l'étape suivante
@@ -9697,14 +9695,14 @@ function nextWizardStep() {
     return;
   }
   
-  if (currentWizardStep < 7) {
+  if (currentWizardStep < 6) {
     currentWizardStep++;
     showStep(currentWizardStep);
     updateWizardProgress();
     updateStepNavigation();
     
-    // Si on arrive à l'étape 7 (résumé), mettre à jour le résumé
-    if (currentWizardStep === 7) {
+    // Si on arrive à l'étape 6 (résumé), mettre à jour le résumé
+    if (currentWizardStep === 6) {
       updateSummary();
     }
   }
@@ -9738,26 +9736,48 @@ function showStep(stepNumber) {
   if (stepIndicator) {
     stepIndicator.textContent = stepNumber;
   }
+  
+  // Si on arrive sur l'étape 5 (résumé), mettre à jour les données
+  if (stepNumber === 5) {
+    updateSummary();
+  }
 }
 
 // Mise à jour de la barre de progression
 function updateWizardProgress() {
   const progressFill = document.getElementById('wizardProgressFill');
-  const progressSteps = document.querySelectorAll('.progress-step');
+  const progressSteps = document.querySelectorAll('.wizard-progress .progress-step');
   
   if (progressFill) {
-    const progressPercent = (currentWizardStep / 7) * 100;
+    const totalSteps = 5; // Configuration, Modules, Email, Format, Résumé
+    const progressPercent = (currentWizardStep / totalSteps) * 100;
     progressFill.style.width = `${progressPercent}%`;
   }
   
+  // Mettre à jour les étapes visuelles
   progressSteps.forEach((step, index) => {
     const stepNumber = index + 1;
     step.classList.remove('active', 'completed');
     
     if (stepNumber < currentWizardStep) {
       step.classList.add('completed');
+      // Marquer les lignes de connexion comme complétées
+      const stepCircle = step.querySelector('.step-circle');
+      if (stepCircle) {
+        stepCircle.textContent = '✓';
+      }
     } else if (stepNumber === currentWizardStep) {
       step.classList.add('active');
+      const stepCircle = step.querySelector('.step-circle');
+      if (stepCircle) {
+        stepCircle.textContent = stepNumber;
+      }
+    } else {
+      // Étapes futures - remettre le numéro
+      const stepCircle = step.querySelector('.step-circle');
+      if (stepCircle) {
+        stepCircle.textContent = stepNumber;
+      }
     }
   });
 }
@@ -9773,7 +9793,7 @@ function updateStepNavigation() {
   }
   
   if (nextBtn && finishBtn) {
-    if (currentWizardStep === 7) {
+    if (currentWizardStep === 5) {
       nextBtn.style.display = 'none';
       finishBtn.style.display = 'inline-flex';
     } else {
@@ -9796,16 +9816,12 @@ function validateCurrentStep() {
       return validateStep4();
     case 5:
       return validateStep5();
-    case 6:
-      return validateStep6();
-    case 7:
-      return true;
     default:
       return true;
   }
 }
 
-// Validation étape 1 - Configuration
+// Validation étape 1 - Configuration et Planification
 function validateStep1() {
   const nameInput = document.getElementById('reportName');
   if (!nameInput || !nameInput.value.trim()) {
@@ -9814,11 +9830,8 @@ function validateStep1() {
     return false;
   }
   wizardData.name = nameInput.value.trim();
-  return true;
-}
-
-// Validation étape 2 - Planification
-function validateStep2() {
+  
+  // Validation de la planification
   if (wizardData.executionType === 'scheduled') {
     const dateInput = document.getElementById('scheduleDate');
     if (!dateInput || !dateInput.value) {
@@ -9832,11 +9845,14 @@ function validateStep2() {
     wizardData.recurringTime = document.getElementById('recurringTime')?.value || '08:00';
     wizardData.weekDay = document.getElementById('weekDay')?.value || '1';
   }
+  
   return true;
 }
 
-// Validation étape 3 - Modules
-function validateStep3() {
+
+
+// Validation étape 2 - Modules
+function validateStep2() {
   if (wizardData.modules.length === 0) {
     alert('Veuillez sélectionner au moins un module pour le rapport.');
     return false;
@@ -9855,8 +9871,9 @@ function validateStep3() {
   return true;
 }
 
-// Validation étape 4 - Destinataires
-function validateStep4() {
+// Validation étape 3 - Email et Destinataires
+function validateStep3() {
+  // Validation des destinataires
   const hasGroups = wizardData.groups.length > 0;
   const hasCustomRecipients = wizardData.customRecipients.length > 0;
   
@@ -9864,11 +9881,8 @@ function validateStep4() {
     alert('Veuillez sélectionner au moins un groupe ou ajouter un destinataire personnalisé.');
     return false;
   }
-  return true;
-}
-
-// Validation étape 5 - Email
-function validateStep5() {
+  
+  // Validation de l'email
   const subjectInput = document.getElementById('emailSubject');
   const bodyInput = document.getElementById('emailBody');
   
@@ -9889,10 +9903,16 @@ function validateStep5() {
   return true;
 }
 
-// Validation étape 6 - Format
-function validateStep6() {
+// Validation étape 4 - Formats
+function validateStep4() {
+  // Vérifier qu'au moins un format est sélectionné
+  if (!wizardData.formats || wizardData.formats.length === 0) {
+    alert('Veuillez sélectionner au moins un format de rapport.');
+    return false;
+  }
+
   // Mettre à jour les options PDF si nécessaire
-  if (wizardData.format === 'pdf') {
+  if (wizardData.formats.includes('pdf')) {
     wizardData.pdfOrientation = document.getElementById('pdfOrientation')?.value || 'portrait';
     wizardData.includeLogo = document.getElementById('includeLogo')?.checked || false;
     wizardData.addWatermark = document.getElementById('addWatermark')?.checked || false;
@@ -9900,55 +9920,79 @@ function validateStep6() {
   return true;
 }
 
+// Validation étape 5 - Résumé
+function validateStep5() {
+  // Étape finale - toutes les validations ont déjà été faites
+  return true;
+}
+
 // Initialisation des événements du wizard
 function initializeWizardEvents() {
-  // Événements pour l'étape 1 - Templates et niveau de détail
+  // Événements pour l'étape 1 - Configuration et planification
   initializeStep1Events();
   
-  // Événements pour l'étape 2 - Types d'exécution et planification
+  // Événements pour l'étape 2 - Modules et période
   initializeStep2Events();
   
-  // Événements pour l'étape 3 - Modules et période
+  // Événements pour l'étape 3 - Email et destinataires
   initializeStep3Events();
   
-  // Événements pour l'étape 4 - Destinataires
+  // Événements pour l'étape 4 - Format
   initializeStep4Events();
   
-  // Événements pour l'étape 5 - Email
+  // Événements pour l'étape 5 - Résumé
   initializeStep5Events();
   
-  // Événements pour l'étape 6 - Format
-  initializeStep6Events();
+  // Événements généraux - Bouton fermer
+  const closeBtn = document.querySelector('#reportWizardModal .modal-close');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      closeReportWizard();
+    });
+  }
   
-  // Événements généraux
+  // Clic sur l'overlay pour fermer la modal
+  const wizardModal = document.getElementById('reportWizardModal');
+  if (wizardModal) {
+    wizardModal.addEventListener('click', function(e) {
+      // Fermer seulement si on clique sur l'overlay (pas sur le contenu)
+      if (e.target === wizardModal) {
+        closeReportWizard();
+      }
+    });
+  }
+  
+  // Fermeture avec Escape
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-      closeReportWizard();
+      const modal = document.getElementById('reportWizardModal');
+      if (modal && modal.classList.contains('show')) {
+        closeReportWizard();
+      }
     }
   });
+  
+  // Boutons de navigation
+  const prevBtn = document.getElementById('wizardPrevBtn');
+  const nextBtn = document.getElementById('wizardNextBtn');
+  const finishBtn = document.getElementById('wizardFinishBtn');
+  
+  if (prevBtn) {
+    prevBtn.addEventListener('click', previousWizardStep);
+  }
+  
+  if (nextBtn) {
+    nextBtn.addEventListener('click', nextWizardStep);
+  }
+  
+  if (finishBtn) {
+    finishBtn.addEventListener('click', finalizeReport);
+  }
 }
 
 // Initialisation des événements de l'étape 1
 function initializeStep1Events() {
-  // Sélection de template
-  document.querySelectorAll('.template-option').forEach(option => {
-    option.addEventListener('click', function() {
-      const template = this.dataset.template;
-      selectTemplate(template);
-    });
-  });
-  
-  // Sélection du niveau de détail
-  document.querySelectorAll('.level-option').forEach(option => {
-    option.addEventListener('click', function() {
-      const level = this.dataset.level;
-      selectDetailLevel(level);
-    });
-  });
-}
-
-// Initialisation des événements de l'étape 2
-function initializeStep2Events() {
   // Types d'exécution
   document.querySelectorAll('.exec-option').forEach(option => {
     option.addEventListener('click', function() {
@@ -9966,8 +10010,10 @@ function initializeStep2Events() {
   });
 }
 
-// Initialisation des événements de l'étape 3
-function initializeStep3Events() {
+
+
+// Initialisation des événements de l'étape 2
+function initializeStep2Events() {
   // Modules
   document.querySelectorAll('.module-card').forEach(card => {
     card.addEventListener('click', function() {
@@ -9985,51 +10031,119 @@ function initializeStep3Events() {
   });
 }
 
-// Initialisation des événements de l'étape 4
-function initializeStep4Events() {
-  // Groupes prédéfinis
-  document.querySelectorAll('.group-checkbox input').forEach(checkbox => {
-    checkbox.addEventListener('change', function() {
-      const group = this.id.replace('group', '').toLowerCase();
-      toggleGroup(group);
+// Initialisation des événements de l'étape 3
+function initializeStep3Events() {
+  // Interface email - Bouton dropdown des groupes
+  const groupsDropdownBtn = document.getElementById('groupsDropdownBtn');
+  const groupsDropdown = document.getElementById('groupsDropdown');
+  
+  if (groupsDropdownBtn && groupsDropdown) {
+    groupsDropdownBtn.addEventListener('click', function() {
+      groupsDropdown.classList.toggle('show');
     });
-  });
-  
-  // Ajout de destinataire personnalisé
-  const addRecipientBtn = document.querySelector('.add-recipient-btn');
-  if (addRecipientBtn) {
-    addRecipientBtn.addEventListener('click', addCustomRecipient);
-  }
-  
-  // Validation email en temps réel
-  const emailInput = document.querySelector('.recipient-email');
-  if (emailInput) {
-    emailInput.addEventListener('keypress', function(e) {
-      if (e.key === 'Enter') {
-        addCustomRecipient();
+    
+    // Fermer le dropdown quand on clique ailleurs
+    document.addEventListener('click', function(e) {
+      if (!groupsDropdownBtn.contains(e.target) && !groupsDropdown.contains(e.target)) {
+        groupsDropdown.classList.remove('show');
       }
     });
   }
-}
-
-// Initialisation des événements de l'étape 5
-function initializeStep5Events() {
+  
+  // Groupes prédéfinis dans le dropdown
+  document.querySelectorAll('.group-option .group-checkbox input').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+      const group = this.id.replace('group', '').toLowerCase();
+      toggleGroup(group);
+      updateSelectedRecipientsDisplay();
+    });
+  });
+  
+  // Bouton CC/BCC
+  const toggleCcBccBtn = document.getElementById('toggleCcBcc');
+  if (toggleCcBccBtn) {
+    toggleCcBccBtn.addEventListener('click', function() {
+      const ccBccSection = document.getElementById('ccBccSection');
+      if (ccBccSection) {
+        ccBccSection.classList.toggle('show');
+        
+        // Changer le texte du bouton
+        const isVisible = ccBccSection.classList.contains('show');
+        this.innerHTML = isVisible ? '<i class="fas fa-minus"></i> Masquer CC/BCC' : '<i class="fas fa-plus"></i> Ajouter CC/BCC';
+      }
+    });
+  }
+  
+  // Saisie d'email dans le champ principal
+  const recipientInput = document.getElementById('recipientInput');
+  if (recipientInput) {
+    recipientInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addEmailRecipient(this.value.trim(), 'to');
+        this.value = '';
+      }
+    });
+  }
+  
+  // Saisie d'email dans le champ CC
+  const ccInput = document.getElementById('ccInput');
+  if (ccInput) {
+    ccInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const email = this.value.trim();
+        if (email && isValidEmail(email)) {
+          addEmailRecipient(email, 'cc');
+          this.value = '';
+        }
+      }
+    });
+  }
+  
+  // Saisie d'email dans le champ BCC
+  const bccInput = document.getElementById('bccInput');
+  if (bccInput) {
+    bccInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const email = this.value.trim();
+        if (email && isValidEmail(email)) {
+          addEmailRecipient(email, 'bcc');
+          this.value = '';
+        }
+      }
+    });
+  }
+  
   // Options d'envoi
-  document.querySelectorAll('.option-card').forEach(card => {
-    card.addEventListener('click', function() {
-      const option = this.dataset.option;
-      selectSendingOption(option);
+  document.querySelectorAll('.option-card').forEach(option => {
+    option.addEventListener('click', function() {
+      document.querySelectorAll('.option-card').forEach(opt => opt.classList.remove('selected'));
+      this.classList.add('selected');
+      wizardData.attachmentOption = this.dataset.option;
     });
   });
 }
 
-// Initialisation des événements de l'étape 6
-function initializeStep6Events() {
-  // Formats
+// Initialisation des événements de l'étape 4
+function initializeStep4Events() {
+  // Formats (sélection multiple)
   document.querySelectorAll('.format-card').forEach(card => {
     card.addEventListener('click', function() {
-      const format = this.dataset.format;
-      selectFormat(format);
+      const checkbox = this.querySelector('input[type="checkbox"]');
+      if (checkbox) {
+        checkbox.checked = !checkbox.checked;
+        toggleFormat(this.dataset.format);
+      }
+    });
+  });
+
+  // Gestion des checkboxes directement
+  document.querySelectorAll('.format-checkbox input[type="checkbox"]').forEach(checkbox => {
+    checkbox.addEventListener('change', function(e) {
+      e.stopPropagation();
+      toggleFormat(this.closest('.format-card').dataset.format);
     });
   });
   
@@ -10042,35 +10156,15 @@ function initializeStep6Events() {
   });
 }
 
-// Sélection de template
-function selectTemplate(template) {
-  wizardData.template = template;
-  
-  // Mettre à jour l'affichage
-  document.querySelectorAll('.template-option').forEach(option => {
-    option.classList.remove('selected');
-  });
-  document.querySelector(`.template-option[data-template="${template}"]`)?.classList.add('selected');
-  
-  // Appliquer le template si ce n'est pas personnalisé
-  if (template !== 'custom' && reportTemplates[template]) {
-    applyTemplate(template);
-  }
+// Initialisation des événements de l'étape 5
+function initializeStep5Events() {
+  // Étape résumé - pas d'événements spécifiques nécessaires
+  // Les données sont déjà mises à jour par updateSummary()
 }
 
-// Sélection du niveau de détail
-function selectDetailLevel(level) {
-  wizardData.detailLevel = level;
-  updateDetailLevelSelection();
-}
 
-// Mise à jour de la sélection du niveau de détail
-function updateDetailLevelSelection() {
-  document.querySelectorAll('.level-option').forEach(option => {
-    option.classList.remove('selected');
-  });
-  document.querySelector(`.level-option[data-level="${wizardData.detailLevel}"]`)?.classList.add('selected');
-}
+
+
 
 // Sélection du type d'exécution
 function selectExecutionType(type) {
@@ -10164,6 +10258,128 @@ function toggleGroup(group) {
   }
 }
 
+// Mise à jour de l'affichage des destinataires sélectionnés
+function updateSelectedRecipientsDisplay() {
+  const selectedRecipientsContainer = document.getElementById('selectedRecipients');
+  if (!selectedRecipientsContainer) return;
+  
+  // Vider le conteneur
+  selectedRecipientsContainer.innerHTML = '';
+  
+  // Ajouter les groupes sélectionnés
+  wizardData.groups.forEach(groupName => {
+    const groupData = getGroupData(groupName);
+    if (groupData) {
+      const tag = document.createElement('div');
+      tag.className = 'recipient-tag group-tag';
+      tag.dataset.group = groupName;
+      tag.innerHTML = `
+        <i class="${groupData.icon}"></i>
+        ${groupData.label} (${groupData.count})
+        <span class="remove-tag">&times;</span>
+      `;
+      
+      // Ajouter l'événement de suppression
+      const removeBtn = tag.querySelector('.remove-tag');
+      removeBtn.addEventListener('click', function() {
+        toggleGroup(groupName);
+        updateSelectedRecipientsDisplay();
+        
+        // Décocher la case dans le dropdown
+        const checkbox = document.getElementById(`group${groupName.charAt(0).toUpperCase() + groupName.slice(1)}`);
+        if (checkbox) checkbox.checked = false;
+      });
+      
+      selectedRecipientsContainer.appendChild(tag);
+    }
+  });
+  
+  // Ajouter les destinataires personnalisés
+  wizardData.customRecipients.forEach((recipient, index) => {
+    const tag = document.createElement('div');
+    tag.className = 'recipient-tag';
+    
+    // Ajouter une classe selon le type pour le style
+    if (recipient.type === 'cc') {
+      tag.className += ' cc-tag';
+    } else if (recipient.type === 'bcc') {
+      tag.className += ' bcc-tag';
+    }
+    
+    // Définir l'icône et le préfixe selon le type
+    let iconClass = 'fas fa-user';
+    let prefix = '';
+    
+    if (recipient.type === 'cc') {
+      iconClass = 'fas fa-copy';
+      prefix = '[CC] ';
+    } else if (recipient.type === 'bcc') {
+      iconClass = 'fas fa-eye-slash';
+      prefix = '[BCC] ';
+    }
+    
+    tag.innerHTML = `
+      <i class="${iconClass}"></i>
+      ${prefix}${recipient.email}
+      <span class="remove-tag">&times;</span>
+    `;
+    
+    // Ajouter l'événement de suppression
+    const removeBtn = tag.querySelector('.remove-tag');
+    removeBtn.addEventListener('click', function() {
+      removeCustomRecipient(index);
+      updateSelectedRecipientsDisplay();
+    });
+    
+    selectedRecipientsContainer.appendChild(tag);
+  });
+}
+
+// Obtenir les données d'un groupe
+function getGroupData(groupName) {
+  const groups = {
+    direction: {
+      label: 'Direction IT',
+      icon: 'fas fa-users-cog',
+      count: 3
+    },
+    technical: {
+      label: 'Équipe technique',
+      icon: 'fas fa-tools',
+      count: 5
+    },
+    management: {
+      label: 'Management',
+      icon: 'fas fa-briefcase',
+      count: 4
+    }
+  };
+  
+  return groups[groupName] || null;
+}
+
+// Ajouter un destinataire email
+function addEmailRecipient(email, type = 'to') {
+  if (!email) return;
+  
+  if (!isValidEmail(email)) {
+    alert('Veuillez saisir une adresse email valide.');
+    return;
+  }
+  
+  // Vérifier si l'email n'existe pas déjà
+  if (wizardData.customRecipients.some(r => r.email === email)) {
+    alert('Cette adresse email est déjà ajoutée.');
+    return;
+  }
+  
+  // Ajouter le destinataire
+  wizardData.customRecipients.push({ email, type });
+  
+  // Mettre à jour l'affichage
+  updateSelectedRecipientsDisplay();
+}
+
 // Ajout d'un destinataire personnalisé
 function addCustomRecipient() {
   const emailInput = document.querySelector('.recipient-email');
@@ -10248,29 +10464,39 @@ function getTypeLabel(type) {
   return labels[type] || type;
 }
 
-// Sélection de l'option d'envoi
-function selectSendingOption(option) {
-  wizardData.sendingOption = option;
-  
-  document.querySelectorAll('.option-card').forEach(card => {
-    card.classList.remove('selected');
-  });
-  document.querySelector(`.option-card[data-option="${option}"]`)?.classList.add('selected');
-}
 
-// Sélection du format
-function selectFormat(format) {
-  wizardData.format = format;
+
+// Basculement d'un format (sélection multiple)
+function toggleFormat(format) {
+  if (!wizardData.formats) {
+    wizardData.formats = ['pdf']; // Par défaut PDF sélectionné
+  }
   
-  document.querySelectorAll('.format-card').forEach(card => {
-    card.classList.remove('selected');
-  });
-  document.querySelector(`.format-card[data-format="${format}"]`)?.classList.add('selected');
+  const formatIndex = wizardData.formats.indexOf(format);
+  const formatCard = document.querySelector(`.format-card[data-format="${format}"]`);
+  const checkbox = formatCard?.querySelector('input[type="checkbox"]');
   
-  // Afficher/masquer les options PDF
+  if (formatIndex === -1) {
+    // Ajouter le format
+    wizardData.formats.push(format);
+    formatCard?.classList.add('selected');
+    if (checkbox) checkbox.checked = true;
+  } else {
+    // Retirer le format (mais garder au moins un format)
+    if (wizardData.formats.length > 1) {
+      wizardData.formats.splice(formatIndex, 1);
+      formatCard?.classList.remove('selected');
+      if (checkbox) checkbox.checked = false;
+    } else {
+      // Empêcher de décocher le dernier format
+      if (checkbox) checkbox.checked = true;
+    }
+  }
+  
+  // Afficher/masquer les options PDF si nécessaire
   const pdfOptions = document.querySelector('.pdf-options');
   if (pdfOptions) {
-    pdfOptions.style.display = format === 'pdf' ? 'block' : 'none';
+    pdfOptions.style.display = wizardData.formats.includes('pdf') ? 'block' : 'none';
   }
 }
 
@@ -10286,9 +10512,15 @@ function selectLanguage(lang) {
 
 // Mise à jour du résumé
 function updateSummary() {
+  // S'assurer que les données par défaut sont présentes
+  if (!wizardData.name) wizardData.name = 'Rapport réseau';
+  if (!wizardData.formats) wizardData.formats = ['pdf'];
+  if (!wizardData.executionType) wizardData.executionType = 'now';
+  if (!wizardData.language) wizardData.language = 'fr';
+  
   // Configuration
-  updateSummaryValue('summaryName', wizardData.name);
-  updateSummaryValue('summaryTemplate', reportTemplates[wizardData.template]?.name || wizardData.template);
+  updateSummaryValue('summaryName', wizardData.name || 'Rapport réseau');
+  updateSummaryValue('summaryTemplate', getTemplateLabel());
   updateSummaryValue('summaryLevel', getLevelLabel(wizardData.detailLevel));
   
   // Planification
@@ -10297,21 +10529,27 @@ function updateSummary() {
   updateSummaryValue('summaryNext', getNextExecutionLabel());
   
   // Contenu
-  updateSummaryValue('summaryModules', `${wizardData.modules.length} sélectionnés`);
+  const modulesList = getSelectedModulesList();
+  updateSummaryValue('summaryModules', modulesList);
   updateSummaryValue('summaryPeriod', getPeriodLabel());
   
   // Destinataires
   const totalRecipients = getTotalRecipients();
-  updateSummaryValue('summaryRecipients', totalRecipients.toString());
-  updateSummaryValue('summaryGroups', wizardData.groups.length > 0 ? wizardData.groups.join(', ') : 'Aucun');
+  const recipientBreakdown = getRecipientBreakdown();
+  updateSummaryValue('summaryRecipients', `${totalRecipients} personnes`);
+  updateSummaryValue('summaryGroups', recipientBreakdown);
   
   // Format
-  updateSummaryValue('summaryFormat', wizardData.format.toUpperCase());
+  const formatsText = wizardData.formats.map(f => f.toUpperCase()).join(' + ');
+  updateSummaryValue('summaryFormat', `${formatsText} - ${wizardData.language === 'fr' ? 'Français' : 'Anglais'}`);
   updateSummaryValue('summarySize', getEstimatedSize());
   updateSummaryValue('summaryPages', getEstimatedPages());
   
   // Aperçu
   updatePreview();
+  
+  // Mettre à jour le temps de génération estimé
+  updateSummaryValue('summaryTime', getEstimatedGenerationTime());
 }
 
 // Mise à jour d'une valeur du résumé
@@ -10390,17 +10628,21 @@ function getTotalRecipients() {
 function getEstimatedSize() {
   const baseSizes = {
     'pdf': 2.5,
-    'html': 1.2,
-    'excel': 1.8
+    'html': 1.2
   };
   
-  let size = baseSizes[wizardData.format] || 2.0;
-  size *= wizardData.modules.length / 3; // Ajustement selon le nombre de modules
+  let totalSize = 0;
+  wizardData.formats.forEach(format => {
+    let size = baseSizes[format] || 2.0;
+    size *= wizardData.modules.length / 3; // Ajustement selon le nombre de modules
+    
+    if (wizardData.detailLevel === 'detailed') size *= 1.5;
+    if (wizardData.detailLevel === 'summary') size *= 0.7;
+    
+    totalSize += size;
+  });
   
-  if (wizardData.detailLevel === 'detailed') size *= 1.5;
-  if (wizardData.detailLevel === 'summary') size *= 0.7;
-  
-  return `~${size.toFixed(1)} MB`;
+  return `~${totalSize.toFixed(1)} MB`;
 }
 
 function getEstimatedPages() {
@@ -10416,6 +10658,89 @@ function getEstimatedPages() {
   if (wizardData.detailLevel === 'summary') pages = Math.round(pages * 0.6);
   
   return `~${pages} pages`;
+}
+
+// Nouvelles fonctions utilitaires pour le résumé
+function getTemplateLabel() {
+  const templates = {
+    'executive': 'Rapport exécutif',
+    'technical': 'Rapport technique', 
+    'security': 'Audit sécurité',
+    'custom': 'Personnalisé'
+  };
+  return templates[wizardData.template] || 'Rapport standard';
+}
+
+function getSelectedModulesList() {
+  if (!wizardData.modules || wizardData.modules.length === 0) {
+    return 'Aucun module sélectionné';
+  }
+  
+  const moduleNames = {
+    'network': 'Cartographie réseau',
+    'security': 'Analyse sécurité',
+    'traffic': 'Statistiques trafic',
+    'performance': 'KPIs performance',
+    'incidents': 'Alertes & incidents',
+    'changes': 'Historique changes'
+  };
+  
+  const selectedNames = wizardData.modules.map(module => moduleNames[module] || module);
+  return `${wizardData.modules.length} modules: ${selectedNames.join(', ')}`;
+}
+
+function getRecipientBreakdown() {
+  if (!wizardData.groups && !wizardData.customRecipients) {
+    return 'Aucun destinataire';
+  }
+  
+  const parts = [];
+  
+  // Groupes
+  if (wizardData.groups && wizardData.groups.length > 0) {
+    const groupNames = wizardData.groups.map(group => {
+      const groupData = getGroupData(group);
+      return groupData ? `${groupData.label} (${groupData.count})` : group;
+    });
+    parts.push(`Groupes: ${groupNames.join(', ')}`);
+  }
+  
+  // Destinataires individuels par type
+  if (wizardData.customRecipients && wizardData.customRecipients.length > 0) {
+    const byType = {
+      to: wizardData.customRecipients.filter(r => r.type === 'to').length,
+      cc: wizardData.customRecipients.filter(r => r.type === 'cc').length,
+      bcc: wizardData.customRecipients.filter(r => r.type === 'bcc').length
+    };
+    
+    const individualParts = [];
+    if (byType.to > 0) individualParts.push(`${byType.to} TO`);
+    if (byType.cc > 0) individualParts.push(`${byType.cc} CC`);
+    if (byType.bcc > 0) individualParts.push(`${byType.bcc} BCC`);
+    
+    if (individualParts.length > 0) {
+      parts.push(`Individuels: ${individualParts.join(', ')}`);
+    }
+  }
+  
+  return parts.length > 0 ? parts.join(' • ') : 'Aucun destinataire';
+}
+
+function getEstimatedGenerationTime() {
+  let baseTime = 30; // secondes
+  
+  // Ajustement selon le nombre de modules
+  baseTime += (wizardData.modules?.length || 0) * 8;
+  
+  // Ajustement selon le format
+  if (wizardData.format === 'pdf') baseTime += 15;
+  if (wizardData.format === 'excel') baseTime += 10;
+  
+  // Ajustement selon le niveau de détail
+  if (wizardData.detailLevel === 'detailed') baseTime *= 1.5;
+  if (wizardData.detailLevel === 'summary') baseTime *= 0.7;
+  
+  return `~${Math.round(baseTime)} secondes`;
 }
 
 // Mise à jour de l'aperçu
@@ -10448,20 +10773,33 @@ function updatePreview() {
   }
 }
 
-// Génération de l'aperçu complet
-function generateFullPreview() {
-  // Simuler l'ouverture d'un nouvel onglet avec l'aperçu
-  const previewData = {
-    ...wizardData,
-    timestamp: new Date().toISOString()
+// Téléchargement de l'aperçu selon les formats sélectionnés
+function downloadPreview() {
+  const reportData = {
+    name: wizardData.name || 'Aperçu rapport réseau',
+    date: new Date().toLocaleString('fr-FR'),
+    modules: wizardData.modules || [],
+    formats: wizardData.formats || ['pdf'],
+    language: wizardData.language || 'fr',
+    detailLevel: wizardData.detailLevel || 'standard'
   };
   
-  console.log('Génération de l\'aperçu complet:', previewData);
+  console.log('Génération des aperçus:', reportData);
   
-  // Ici on pourrait ouvrir une nouvelle fenêtre ou faire un appel AJAX
-  // pour générer un vrai aperçu
-  alert('Fonctionnalité d\'aperçu complet en développement.\n\nDonnées du rapport:\n' + 
-        JSON.stringify(previewData, null, 2));
+  // Générer selon les formats sélectionnés
+  wizardData.formats.forEach(format => {
+    if (format === 'pdf') {
+      // Pour PDF, générer et déclencher le téléchargement/impression
+      generatePDFReport({ ...reportData, filename: 'apercu_rapport' });
+    } else if (format === 'html') {
+      // Pour HTML, ouvrir dans un nouvel onglet
+      const htmlContent = createHTMLReportContent(reportData, false);
+      const previewWindow = window.open('', '_blank');
+      previewWindow.document.write(htmlContent);
+      previewWindow.document.close();
+      previewWindow.document.title = 'Aperçu - ' + reportData.name;
+    }
+  });
 }
 
 // Finalisation du rapport
@@ -10473,7 +10811,7 @@ function finalizeReport() {
   // Afficher une animation de chargement
   showReportCreationProgress();
   
-  // Simuler la création du rapport
+  // Créer le rapport selon le format
   setTimeout(() => {
     const reportData = {
       ...wizardData,
@@ -10484,13 +10822,22 @@ function finalizeReport() {
     
     console.log('Rapport créé:', reportData);
     
+    // Générer et télécharger les rapports selon les formats sélectionnés
+    wizardData.formats.forEach(format => {
+      if (format === 'pdf') {
+        generatePDFReport(reportData);
+      } else if (format === 'html') {
+        generateHTMLReport(reportData);
+      }
+    });
+    
     // Afficher un message de succès
     showReportCreationSuccess(reportData);
     
     // Fermer le wizard après un délai
     setTimeout(() => {
       closeReportWizard();
-    }, 3000);
+    }, 4000);
   }, 2000);
 }
 
@@ -10540,10 +10887,1149 @@ function showReportCreationSuccess(reportData) {
   `;
 }
 
-// Mise à jour de l'affichage des templates
-function updateTemplateSelection() {
-  document.querySelectorAll('.template-option').forEach(option => {
-    option.classList.remove('selected');
+// Fonctions de génération de rapports
+function generateHTMLReport(reportData) {
+  const htmlContent = createHTMLReportContent(reportData);
+  const filename = `${reportData.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.html`;
+  downloadFile(htmlContent, filename, 'text/html');
+}
+
+function generatePDFReport(reportData) {
+  console.log('🔄 Début de la génération PDF avec Prawn...');
+  
+  // Afficher une notification de génération en cours
+  showDownloadNotification('Génération PDF en cours...', 'Création du rapport avec Prawn (Ruby).', false, false);
+  
+  // Préparer les données à envoyer au serveur
+  const dataToSend = {
+    name: reportData.name || 'Rapport NetworkManager',
+    modules: reportData.modules || ['network', 'security', 'performance'],
+    language: reportData.language || 'fr',
+    formats: reportData.formats || ['pdf'],
+    executionType: reportData.executionType || 'now',
+    period: reportData.period || '30d'
+  };
+  
+  console.log('📦 Données à envoyer:', dataToSend);
+  
+  // Récupérer le token CSRF de Rails
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+  
+  // Créer le formulaire de données
+  const formData = new FormData();
+  formData.append('report_data', JSON.stringify(dataToSend));
+  
+  // Faire l'appel vers le serveur Rails
+  fetch('/reports/generate_pdf', {
+    method: 'POST',
+    headers: {
+      'X-CSRF-Token': csrfToken,
+      'X-Requested-With': 'XMLHttpRequest'
+    },
+    body: formData
+  })
+  .then(response => {
+    console.log('📡 Réponse du serveur:', response.status);
+    
+    if (!response.ok) {
+      throw new Error(`Erreur serveur: ${response.status} ${response.statusText}`);
+    }
+    
+    // Récupérer le nom du fichier depuis les headers
+    const contentDisposition = response.headers.get('Content-Disposition');
+    let filename = 'rapport_NetworkManager.pdf';
+    if (contentDisposition) {
+      const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+      if (filenameMatch) {
+        filename = filenameMatch[1];
+      }
+    }
+    
+    console.log('📄 Nom du fichier:', filename);
+    
+    return response.blob().then(blob => ({ blob, filename }));
+  })
+  .then(({ blob, filename }) => {
+    console.log('✅ PDF reçu, taille:', blob.size, 'bytes');
+    
+    // Créer un lien de téléchargement
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    
+    // Déclencher le téléchargement
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    
+    // Nettoyer l'URL
+    window.URL.revokeObjectURL(url);
+    
+    // Notification de succès
+    showDownloadNotification('PDF généré avec succès !', `Le rapport "${filename}" a été téléchargé avec Prawn.`);
+    console.log('✅ Téléchargement terminé !');
+  })
+  .catch(error => {
+    console.error('❌ Erreur lors de la génération PDF:', error);
+    
+    // Notification d'erreur
+    showDownloadNotification('Erreur de génération PDF', `Erreur: ${error.message}`, true);
   });
-  document.querySelector(`.template-option[data-template="${wizardData.template}"]`)?.classList.add('selected');
+}
+
+
+
+function createHTMLReportContent(reportData, forPdf = false) {
+  const currentDate = new Date().toLocaleDateString('fr-FR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+  
+  // Pour tester, créons un contenu simple mais visible
+  if (forPdf) {
+    return createSimpleReportForPDF(reportData, currentDate);
+  }
+  
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapport NetworkManager - ${reportData.name || 'Démonstration'}</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: white;
+      padding: 20px;
+    }
+    
+    .report-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+    }
+    
+    .report-header {
+      text-align: center;
+      padding: 30px 0 40px 0;
+      border-bottom: 3px solid #3b82f6;
+      margin-bottom: 40px;
+    }
+    
+    .report-header h1 {
+      color: #1e293b;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    
+    .report-header h2 {
+      color: #3b82f6;
+      font-size: 1.8rem;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+    
+    .report-date {
+      color: #64748b;
+      font-size: 1.1rem;
+      margin: 8px 0;
+    }
+    
+    .section {
+      margin-bottom: 50px;
+      page-break-inside: avoid;
+    }
+    
+    .section h3 {
+      color: #1e293b;
+      font-size: 1.6rem;
+      margin-bottom: 25px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      font-weight: 600;
+    }
+    
+    .section h4 {
+      color: #475569;
+      font-size: 1.3rem;
+      margin: 25px 0 15px 0;
+      font-weight: 600;
+    }
+    
+    .section p {
+      margin-bottom: 15px;
+      text-align: justify;
+    }
+    
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+      margin: 30px 0;
+    }
+    
+    .metric-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+    }
+    
+    .metric-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #3b82f6;
+      display: block;
+      margin-bottom: 8px;
+    }
+    
+    .metric-label {
+      color: #64748b;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 25px 0;
+      font-size: 0.95rem;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .data-table th,
+    .data-table td {
+      padding: 15px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .data-table th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #374151;
+      border-bottom: 2px solid #d1d5db;
+    }
+    
+    .data-table tr:nth-child(even) {
+      background: #f9fafb;
+    }
+    
+    .status-online { 
+      color: #10b981; 
+      font-weight: 600; 
+    }
+    
+    .status-warning { 
+      color: #f59e0b; 
+      font-weight: 600; 
+    }
+    
+    .status-offline { 
+      color: #ef4444; 
+      font-weight: 600; 
+    }
+    
+    .alert-box {
+      padding: 18px;
+      margin: 20px 0;
+      border-radius: 8px;
+      border-left: 5px solid;
+      font-size: 0.95rem;
+    }
+    
+    .alert-box.critical {
+      background: #fef2f2;
+      border-left-color: #ef4444;
+      color: #991b1b;
+    }
+    
+    .alert-box.warning {
+      background: #fffbeb;
+      border-left-color: #f59e0b;
+      color: #92400e;
+    }
+    
+    .alert-box.info {
+      background: #eff6ff;
+      border-left-color: #3b82f6;
+      color: #1d4ed8;
+    }
+    
+    .chart-placeholder {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 50px;
+      text-align: center;
+      color: #64748b;
+      margin: 30px 0;
+      font-size: 1.1rem;
+    }
+    
+    .recommendations {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 25px;
+      margin: 30px 0;
+    }
+    
+    .recommendations h4 {
+      color: #0369a1;
+      margin-bottom: 15px;
+    }
+    
+    .recommendations ol {
+      margin-left: 20px;
+    }
+    
+    .recommendations li {
+      margin-bottom: 12px;
+      line-height: 1.7;
+    }
+    
+    .footer {
+      margin-top: 60px;
+      padding-top: 25px;
+      border-top: 2px solid #e2e8f0;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+    
+    .footer p {
+      margin-bottom: 8px;
+    }
+    
+    @media print {
+      body { 
+        margin: 0; 
+        padding: 10px;
+      }
+      .section { 
+        page-break-inside: avoid; 
+      }
+      .metrics-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="report-container">
+    <!-- En-tête -->
+    <div class="report-header">
+      <h1>NetworkManager</h1>
+      <h2>${reportData.name || 'Rapport de Démonstration'}</h2>
+      <p class="report-date">Généré le ${currentDate}</p>
+      <p class="report-date">Période d'analyse: 30 derniers jours</p>
+    </div>
+
+    <!-- Résumé exécutif -->
+    <div class="section">
+      <h3>Résumé Exécutif</h3>
+      <p>
+        Ce rapport présente une analyse complète de l'infrastructure réseau sur les 30 derniers jours. 
+        L'évaluation couvre 127 équipements actifs répartis sur 8 sous-réseaux, avec un focus particulier 
+        sur la sécurité, les performances et la disponibilité.
+      </p>
+      
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-value">127</span>
+          <div class="metric-label">Équipements actifs</div>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">98.7%</span>
+          <div class="metric-label">Disponibilité réseau</div>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">847 Mbps</span>
+          <div class="metric-label">Débit moyen</div>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">3</span>
+          <div class="metric-label">Alertes critiques</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Infrastructure -->
+    <div class="section">
+      <h3>Infrastructure Réseau</h3>
+      <p>
+        L'infrastructure réseau se compose de 8 sous-réseaux principaux distribués sur 3 sites géographiques. 
+        L'architecture présente une bonne redondance avec des équipements critiques doublés sur les sites principaux.
+      </p>
+      
+      <h4>Équipements principaux</h4>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Équipement</th>
+            <th>Adresse IP</th>
+            <th>Type</th>
+            <th>Statut</th>
+            <th>Dernière activité</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Router-Core-01</td>
+            <td>192.168.1.1</td>
+            <td>Routeur principal</td>
+            <td><span class="status-online">✅ En ligne</span></td>
+            <td>Il y a 2 min</td>
+          </tr>
+          <tr>
+            <td>Switch-Distrib-02</td>
+            <td>192.168.1.10</td>
+            <td>Commutateur de distribution</td>
+            <td><span class="status-online">✅ En ligne</span></td>
+            <td>Il y a 1 min</td>
+          </tr>
+          <tr>
+            <td>Server-Web-01</td>
+            <td>192.168.10.50</td>
+            <td>Serveur web principal</td>
+            <td><span class="status-warning">⚠️ Charge élevée</span></td>
+            <td>Il y a 5 min</td>
+          </tr>
+          <tr>
+            <td>Firewall-DMZ-01</td>
+            <td>192.168.100.1</td>
+            <td>Pare-feu DMZ</td>
+            <td><span class="status-online">✅ En ligne</span></td>
+            <td>Il y a 3 min</td>
+          </tr>
+          <tr>
+            <td>AP-Bureau-15</td>
+            <td>192.168.20.115</td>
+            <td>Point d'accès WiFi</td>
+            <td><span class="status-offline">❌ Hors ligne</span></td>
+            <td>Il y a 2h</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Sécurité -->
+    <div class="section">
+      <h3>🔒 Analyse de Sécurité</h3>
+      <p>
+        L'audit de sécurité révèle un niveau global satisfaisant avec un score de sécurité de 87/100. 
+        Cependant, 3 alertes critiques nécessitent une attention immédiate pour maintenir la posture de sécurité.
+      </p>
+      
+      <div class="alert-box critical">
+        <strong>🚨 Critique:</strong> 2 ports non autorisés détectés sur le réseau DMZ (ports 23 et 135). 
+        Ces ports présentent un risque élevé d'intrusion et doivent être fermés immédiatement.
+      </div>
+      
+      <div class="alert-box warning">
+        <strong>⚠️ Attention:</strong> Certificat SSL du serveur mail (mail.company.local) expire dans 15 jours. 
+        Planifier le renouvellement pour éviter une interruption de service.
+      </div>
+      
+      <div class="alert-box info">
+        <strong>ℹ️ Information:</strong> 5 équipements nécessitent des mises à jour de sécurité. 
+        Aucune vulnérabilité critique, mais recommandé pour maintenir la sécurité.
+      </div>
+      
+      <h4>Analyse des ports ouverts</h4>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Équipement</th>
+            <th>Ports critiques</th>
+            <th>Services</th>
+            <th>Niveau de risque</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>192.168.1.25</td>
+            <td>22, 80, 443, 3389</td>
+            <td>SSH, HTTP, HTTPS, RDP</td>
+            <td><span class="status-offline">Élevé</span></td>
+          </tr>
+          <tr>
+            <td>192.168.1.30</td>
+            <td>80, 443, 993</td>
+            <td>HTTP, HTTPS, IMAPS</td>
+            <td><span class="status-warning">Moyen</span></td>
+          </tr>
+          <tr>
+            <td>192.168.1.35</td>
+            <td>443, 25</td>
+            <td>HTTPS, SMTP</td>
+            <td><span class="status-online">Faible</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Performance -->
+    <div class="section">
+      <h3>⚡ Performances Réseau</h3>
+      <p>
+        Les métriques de performance montrent une utilisation optimale de l'infrastructure avec des pics 
+        d'activité prévisibles aux heures de bureau. La bande passante moyenne de 847 Mbps reste dans 
+        les limites acceptables avec une marge de croissance de 23%.
+      </p>
+      
+      <div class="chart-placeholder">
+        📊 Graphique de bande passante sur 30 jours<br>
+        <strong>Pic:</strong> 1.2 Gbps • <strong>Moyenne:</strong> 847 Mbps • <strong>Minimum:</strong> 234 Mbps
+      </div>
+      
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-value">2.3ms</span>
+          <div class="metric-label">Latence moyenne</div>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">0.02%</span>
+          <div class="metric-label">Taux de perte de paquets</div>
+        </div>
+      </div>
+      
+      <h4>Indicateurs de qualité de service</h4>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Métrique</th>
+            <th>Valeur actuelle</th>
+            <th>Objectif</th>
+            <th>Tendance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Disponibilité réseau</td>
+            <td>98.7%</td>
+            <td>99.5%</td>
+            <td><span class="status-warning">↗️ +0.3%</span></td>
+          </tr>
+          <tr>
+            <td>Temps de réponse</td>
+            <td>2.3ms</td>
+            <td>&lt; 5ms</td>
+            <td><span class="status-online">✅ Stable</span></td>
+          </tr>
+          <tr>
+            <td>Débit saturé</td>
+            <td>67%</td>
+            <td>&lt; 80%</td>
+            <td><span class="status-online">✅ Optimal</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Recommandations -->
+    <div class="section">
+      <h3>💡 Recommandations</h3>
+      <div class="recommendations">
+        <h4>Actions prioritaires (0-30 jours)</h4>
+        <ol>
+          <li><strong>Sécurité critique:</strong> Fermer immédiatement les ports 23 et 135 sur le réseau DMZ pour éliminer les risques d'intrusion</li>
+          <li><strong>Continuité de service:</strong> Renouveler le certificat SSL du serveur mail avant expiration (15 jours restants)</li>
+          <li><strong>Maintenance:</strong> Réparer le point d'accès AP-Bureau-15 hors ligne depuis 2 heures</li>
+        </ol>
+        
+        <h4>Améliorations à moyen terme (1-6 mois)</h4>
+        <ol>
+          <li><strong>Optimisation:</strong> Implémenter des règles QoS pour prioriser le trafic métier critique</li>
+          <li><strong>Évolution:</strong> Planifier la migration IPv6 pour le réseau principal</li>
+          <li><strong>Redondance:</strong> Ajouter un second lien internet pour améliorer la résilience</li>
+          <li><strong>Monitoring:</strong> Déployer des sondes de surveillance avancées sur les sites distants</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Conclusion -->
+    <div class="section">
+      <h3>✅ Conclusion</h3>
+      <p>
+        L'infrastructure réseau présente un état général <strong>satisfaisant</strong> avec une disponibilité 
+        de 98.7% et des performances stables. Les 3 alertes critiques identifiées nécessitent une action 
+        immédiate mais ne compromettent pas la stabilité globale du système.
+      </p>
+      <p>
+        L'architecture actuelle offre une base solide pour supporter la croissance prévue des 12 prochains mois. 
+        L'application des recommandations proposées permettra d'atteindre l'objectif de 99.5% de disponibilité 
+        et d'optimiser les performances pour les utilisateurs.
+      </p>
+      <p>
+        <strong>Score global:</strong> 87/100 • <strong>Niveau de risque:</strong> Modéré • 
+        <strong>Prochaine évaluation:</strong> Dans 3 mois
+      </p>
+    </div>
+
+    <!-- Pied de page -->
+    <div class="footer">
+      <p><strong>NetworkManager v2.1</strong> - Rapport généré automatiquement</p>
+      <p>Contact technique: admin@networkmanager.local • Support: +33 1 23 45 67 89</p>
+      <p style="margin-top: 15px; font-size: 0.8rem;">
+        <strong>Modules analysés:</strong> ${(reportData.modules || ['Infrastructure', 'Sécurité', 'Performance']).join(', ')} • 
+        <strong>Format:</strong> PDF • 
+        <strong>Langue:</strong> Français • 
+        <strong>Confidentialité:</strong> Usage interne uniquement
+      </p>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+function generateModulesContent(modules) {
+  if (!modules || modules.length === 0) {
+    return '<div class="no-modules">Aucun module sélectionné</div>';
+  }
+
+  const moduleNames = {
+    'network': 'Cartographie réseau',
+    'security': 'Analyse sécurité', 
+    'traffic': 'Statistiques trafic',
+    'performance': 'KPIs performance',
+    'incidents': 'Alertes & incidents',
+    'changes': 'Historique des changements'
+  };
+
+  return modules.map(module => {
+    const name = moduleNames[module] || module;
+    return `
+      <section class="module-section">
+        <h2>${name}</h2>
+        ${getModuleContent(module)}
+      </section>
+    `;
+  }).join('');
+}
+
+function getModuleContent(module) {
+  switch (module) {
+    case 'network':
+      return `
+        <div class="module-content">
+          <h3>Topologie réseau détectée</h3>
+          <div class="network-diagram">
+            <div class="network-info">
+              <p><strong>Réseaux principaux:</strong></p>
+              <ul>
+                <li>192.168.1.0/24 - Réseau principal (45 équipements)</li>
+                <li>192.168.100.0/24 - VLAN Management (8 équipements)</li>
+                <li>10.0.0.0/24 - DMZ (12 équipements)</li>
+              </ul>
+            </div>
+          </div>
+          
+          <h3>Équipements critiques</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>IP</th><th>Type</th><th>Statut</th><th>Dernière activité</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>192.168.1.1</td><td>Routeur principal</td><td class="status-up">✅ Actif</td><td>Il y a 2 min</td></tr>
+              <tr><td>192.168.1.10</td><td>Switch core</td><td class="status-up">✅ Actif</td><td>Il y a 1 min</td></tr>
+              <tr><td>192.168.1.50</td><td>Serveur web</td><td class="status-warning">⚠️ Charge élevée</td><td>Il y a 5 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+      
+    case 'security':
+      return `
+        <div class="module-content">
+          <h3>Analyse de sécurité</h3>
+          <div class="security-alerts">
+            <div class="alert critical">
+              <strong>🚨 Critique:</strong> Port 22 ouvert sur 192.168.1.25 sans restriction
+            </div>
+            <div class="alert warning">
+              <strong>⚠️ Attention:</strong> Certificat SSL expirant dans 15 jours (srv-web-01)
+            </div>
+            <div class="alert info">
+              <strong>ℹ️ Info:</strong> 3 nouveaux équipements détectés cette semaine
+            </div>
+          </div>
+          
+          <h3>Ports ouverts par équipement</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>Équipement</th><th>Ports critiques</th><th>Niveau de risque</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>192.168.1.25</td><td>22, 80, 443, 3389</td><td class="risk-high">Élevé</td></tr>
+              <tr><td>192.168.1.30</td><td>80, 443</td><td class="risk-medium">Moyen</td></tr>
+              <tr><td>192.168.1.35</td><td>443</td><td class="risk-low">Faible</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+      
+    case 'performance':
+      return `
+        <div class="module-content">
+          <h3>Indicateurs de performance</h3>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-value">98.2%</div>
+              <div class="kpi-label">Disponibilité réseau</div>
+              <div class="kpi-trend positive">+0.3% vs mois précédent</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">2.3ms</div>
+              <div class="kpi-label">Latence moyenne</div>
+              <div class="kpi-trend negative">+0.1ms vs mois précédent</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value">847 Mbps</div>
+              <div class="kpi-label">Débit moyen</div>
+              <div class="kpi-trend positive">+12% vs mois précédent</div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+    default:
+      return `
+        <div class="module-content">
+          <p>Contenu du module <strong>${module}</strong> en cours de développement.</p>
+          <p>Les données seront disponibles dans une prochaine version.</p>
+        </div>
+      `;
+  }
+}
+
+function getReportCSS(forPdf = false) {
+  return `
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: #fff;
+    }
+    
+    .report-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 40px;
+      border-bottom: 3px solid #3b82f6;
+      padding-bottom: 20px;
+    }
+    
+    .header-content h1 {
+      font-size: 2.5rem;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+    
+    .report-meta p {
+      margin-bottom: 5px;
+      color: #64748b;
+    }
+    
+    .logo-placeholder {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white;
+      padding: 15px 25px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    
+    .executive-summary {
+      background: #f8fafc;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 40px;
+      border-left: 5px solid #3b82f6;
+    }
+    
+    .executive-summary h2 {
+      color: #1e293b;
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+    }
+    
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    
+    .summary-card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .summary-card h3 {
+      color: #475569;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+    }
+    
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .metric .value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #3b82f6;
+    }
+    
+    .metric .label {
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+    
+    .module-section {
+      margin-bottom: 40px;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .module-section h2 {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      color: white;
+      padding: 20px 30px;
+      margin: 0;
+      font-size: 1.5rem;
+    }
+    
+    .module-content {
+      padding: 30px;
+    }
+    
+    .module-content h3 {
+      color: #1e293b;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+    
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    
+    .data-table th,
+    .data-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .data-table th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #475569;
+    }
+    
+    .status-up { color: #059669; }
+    .status-warning { color: #d97706; }
+    .risk-high { color: #dc2626; font-weight: bold; }
+    .risk-medium { color: #d97706; }
+    .risk-low { color: #059669; }
+    
+    .security-alerts {
+      margin: 20px 0;
+    }
+    
+    .alert {
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border-left: 4px solid;
+    }
+    
+    .alert.critical {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+    
+    .alert.warning {
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #92400e;
+    }
+    
+    .alert.info {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+    
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    
+    .kpi-card {
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #3b82f6;
+      margin-bottom: 5px;
+    }
+    
+    .kpi-label {
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    
+    .kpi-trend {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    
+    .kpi-trend.positive { color: #059669; }
+    .kpi-trend.negative { color: #dc2626; }
+    
+    .report-footer {
+      margin-top: 50px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+    
+    .no-modules {
+      text-align: center;
+      padding: 40px;
+      color: #64748b;
+      font-style: italic;
+    }
+    
+    ${forPdf ? `
+      @page { 
+        margin: 2cm; 
+        size: A4;
+      }
+      
+      .report-container {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+      }
+      
+      .module-section {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    ` : ''}
+  `;
+}
+
+function createCSVReportContent(reportData) {
+  const currentDate = new Date().toLocaleDateString('fr-FR');
+  
+  let csvContent = `Rapport NetworkManager,${reportData.name}\n`;
+  csvContent += `Date de génération,${currentDate}\n`;
+  csvContent += `Période,${getPeriodLabel()}\n\n`;
+  
+  // Données de démonstration
+  csvContent += `Section,Métrique,Valeur,Unité\n`;
+  csvContent += `Infrastructure,Équipements actifs,127,unités\n`;
+  csvContent += `Infrastructure,Réseaux détectés,8,unités\n`;
+  csvContent += `Sécurité,Alertes critiques,3,unités\n`;
+  csvContent += `Sécurité,Recommandations,12,unités\n`;
+  csvContent += `Performance,Disponibilité,98.2,%\n`;
+  csvContent += `Performance,Latence moyenne,2.3,ms\n`;
+  csvContent += `Performance,Débit moyen,847,Mbps\n\n`;
+  
+  csvContent += `Équipements critiques\n`;
+  csvContent += `IP,Type,Statut,Dernière activité\n`;
+  csvContent += `192.168.1.1,Routeur principal,Actif,Il y a 2 min\n`;
+  csvContent += `192.168.1.10,Switch core,Actif,Il y a 1 min\n`;
+  csvContent += `192.168.1.50,Serveur web,Charge élevée,Il y a 5 min\n`;
+  
+  return csvContent;
+}
+
+function downloadFile(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.URL.revokeObjectURL(url);
+}
+
+// Notification de téléchargement
+function showDownloadNotification(title, message, isError = false, autoClose = true) {
+  // Fermer les notifications précédentes du même type
+  const existingNotifications = document.querySelectorAll('.download-notification');
+  existingNotifications.forEach(notif => notif.remove());
+  
+  // Déterminer le type et l'icône
+  let icon, background, shadowColor;
+  if (isError) {
+    icon = 'fas fa-exclamation-triangle';
+    background = 'linear-gradient(135deg, #dc2626, #b91c1c)';
+    shadowColor = 'rgba(220, 38, 38, 0.3)';
+  } else if (title.includes('en cours')) {
+    icon = 'fas fa-spinner fa-spin';
+    background = 'linear-gradient(135deg, #3b82f6, #2563eb)';
+    shadowColor = 'rgba(59, 130, 246, 0.3)';
+  } else {
+    icon = 'fas fa-check-circle';
+    background = 'linear-gradient(135deg, #10b981, #059669)';
+    shadowColor = 'rgba(16, 185, 129, 0.3)';
+  }
+  
+  // Créer la notification
+  const notification = document.createElement('div');
+  notification.className = 'download-notification';
+  notification.innerHTML = `
+    <div class="notification-content">
+      <i class="${icon}"></i>
+      <div class="notification-text">
+        <h4>${title}</h4>
+        <p>${message}</p>
+      </div>
+      ${autoClose ? '<button class="notification-close">&times;</button>' : ''}
+    </div>
+  `;
+  
+  // Styles en ligne pour la notification
+  notification.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: ${background};
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 8px 25px ${shadowColor};
+    z-index: 10000;
+    max-width: 350px;
+    animation: slideInRight 0.3s ease-out;
+  `;
+  
+  // Ajouter les styles d'animation
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .download-notification .notification-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .download-notification .fas {
+      font-size: 1.5rem;
+      margin-top: 0.25rem;
+    }
+    .download-notification h4 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .download-notification p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .download-notification .notification-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      margin-left: auto;
+      opacity: 0.7;
+    }
+    .download-notification .notification-close:hover {
+      opacity: 1;
+    }
+  `;
+  document.head.appendChild(style);
+  
+  // Ajouter au DOM
+  document.body.appendChild(notification);
+  
+  // Gérer la fermeture manuelle
+  const closeBtn = notification.querySelector('.notification-close');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      notification.remove();
+      style.remove();
+    });
+  }
+  
+  // Auto-fermeture conditionnelle
+  if (autoClose) {
+    const delay = isError ? 8000 : 5000; // Erreurs restent plus longtemps
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.remove();
+        style.remove();
+      }
+    }, delay);
+  }
+  
+  // Retourner la notification pour pouvoir la fermer manuellement
+  return {
+    close: () => {
+      if (notification.parentNode) {
+        notification.remove();
+        style.remove();
+      }
+    }
+  };
 }

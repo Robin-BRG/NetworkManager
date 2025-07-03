@@ -447,26 +447,18 @@
         </div>
         <div class="progress-step" data-step="2">
           <div class="step-circle">2</div>
-          <span>Planification</span>
+          <span>Modules</span>
         </div>
         <div class="progress-step" data-step="3">
           <div class="step-circle">3</div>
-          <span>Modules</span>
+          <span>Email</span>
         </div>
         <div class="progress-step" data-step="4">
           <div class="step-circle">4</div>
-          <span>Destinataires</span>
+          <span>Format</span>
         </div>
         <div class="progress-step" data-step="5">
           <div class="step-circle">5</div>
-          <span>Email</span>
-        </div>
-        <div class="progress-step" data-step="6">
-          <div class="step-circle">6</div>
-          <span>Format</span>
-        </div>
-        <div class="progress-step" data-step="7">
-          <div class="step-circle">7</div>
           <span>Résumé</span>
         </div>
       </div>
@@ -477,7 +469,7 @@
       <div class="wizard-step active" data-step="1">
         <div class="step-header">
           <h4>Configuration de base</h4>
-          <p>Définissez les paramètres principaux de votre rapport</p>
+          <p>Définissez le nom et la planification de votre rapport</p>
         </div>
         
         <div class="step-form">
@@ -486,79 +478,6 @@
             <input type="text" id="reportName" placeholder="Ex: Rapport réseau hebdomadaire" required>
           </div>
           
-          <div class="form-group">
-            <label>Template de départ</label>
-            <div class="template-selection">
-              <div class="template-option" data-template="executive">
-                <div class="template-icon">
-                  <i class="fas fa-crown"></i>
-                </div>
-                <div class="template-info">
-                  <span class="template-title">Rapport exécutif</span>
-                  <span class="template-desc">Vue stratégique, 8 pages</span>
-                </div>
-              </div>
-              
-              <div class="template-option" data-template="technical">
-                <div class="template-icon">
-                  <i class="fas fa-wrench"></i>
-                </div>
-                <div class="template-info">
-                  <span class="template-title">Rapport technique</span>
-                  <span class="template-desc">Détails techniques, 25 pages</span>
-                </div>
-              </div>
-              
-              <div class="template-option" data-template="security">
-                <div class="template-icon">
-                  <i class="fas fa-shield-alt"></i>
-                </div>
-                <div class="template-info">
-                  <span class="template-title">Audit sécurité</span>
-                  <span class="template-desc">Conformité, 15 pages</span>
-                </div>
-              </div>
-              
-              <div class="template-option selected" data-template="custom">
-                <div class="template-icon">
-                  <i class="fas fa-palette"></i>
-                </div>
-                <div class="template-info">
-                  <span class="template-title">Personnalisé</span>
-                  <span class="template-desc">Configuration libre</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <div class="form-group">
-            <label>Niveau de détail</label>
-            <div class="detail-level">
-              <div class="level-option" data-level="summary">
-                <i class="fas fa-eye"></i>
-                <span>Synthèse</span>
-              </div>
-              <div class="level-option selected" data-level="standard">
-                <i class="fas fa-list"></i>
-                <span>Standard</span>
-              </div>
-              <div class="level-option" data-level="detailed">
-                <i class="fas fa-microscope"></i>
-                <span>Détaillé</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Étape 2: Planification -->
-      <div class="wizard-step" data-step="2">
-        <div class="step-header">
-          <h4>Planification & Périodicité</h4>
-          <p>Définissez quand et à quelle fréquence générer ce rapport</p>
-        </div>
-        
-        <div class="step-form">
           <div class="form-group">
             <label>Type d'exécution</label>
             <div class="execution-type">
@@ -648,8 +567,8 @@
         </div>
       </div>
 
-      <!-- Étape 3: Modules & Contenu -->
-      <div class="wizard-step" data-step="3">
+      <!-- Étape 2: Modules & Contenu -->
+      <div class="wizard-step" data-step="2">
         <div class="step-header">
           <h4>Modules & Contenu</h4>
           <p>Sélectionnez les modules à inclure et définissez la période des données</p>
@@ -782,126 +701,145 @@
         </div>
       </div>
 
-      <!-- Étape 4: Destinataires -->
-      <div class="wizard-step" data-step="4">
+      <!-- Étape 3: Email & Destinataires -->
+      <div class="wizard-step" data-step="3">
         <div class="step-header">
-          <h4>Destinataires</h4>
-          <p>Définissez qui recevra ce rapport</p>
+          <h4>Email & Destinataires</h4>
+          <p>Configurez l'envoi de votre rapport</p>
         </div>
         
         <div class="step-form">
+          <!-- Destinataires principaux -->
           <div class="form-group">
-            <label>Groupes prédéfinis</label>
-            <div class="groups-selection">
-              <div class="group-card" data-group="direction">
-                <div class="group-header">
-                  <div class="group-icon">
-                    <i class="fas fa-users-cog"></i>
-                  </div>
+            <label>Destinataires principaux</label>
+            <div class="recipients-section">
+              <!-- Tags des destinataires sélectionnés -->
+              <div class="selected-recipients" id="selectedRecipients">
+                <div class="recipient-tag group-tag" data-group="direction">
+                  <i class="fas fa-users-cog"></i>
+                  Direction IT (3)
+                  <span class="remove-tag">&times;</span>
+                </div>
+              </div>
+              
+              <!-- Saisie et boutons -->
+              <div class="recipients-input-row">
+                <input type="email" id="recipientInput" placeholder="email@entreprise.com" class="recipient-input-field">
+                <button type="button" class="groups-btn" id="groupsDropdownBtn">
+                  <i class="fas fa-users"></i>
+                  Groupes
+                </button>
+              </div>
+              
+              <!-- Dropdown des groupes -->
+              <div class="groups-dropdown" id="groupsDropdown">
+                <div class="groups-header">
+                  <i class="fas fa-users"></i>
+                  Groupes prédéfinis
+                </div>
+                <div class="group-option" data-group="direction">
                   <div class="group-checkbox">
                     <input type="checkbox" id="groupDirection" checked>
                     <label for="groupDirection"></label>
                   </div>
-                </div>
-                <div class="group-info">
-                  <span class="group-name">Direction IT</span>
-                  <span class="group-count">3 personnes</span>
-                </div>
-                <div class="group-members">
-                  <span class="member-email">directeur.it@company.com</span>
-                  <span class="member-email">manager.reseau@company.com</span>
-                  <span class="member-email">responsable.sec@company.com</span>
-                </div>
-              </div>
-              
-              <div class="group-card" data-group="technical">
-                <div class="group-header">
-                  <div class="group-icon">
-                    <i class="fas fa-tools"></i>
+                  <div class="group-details">
+                    <div class="group-name">
+                      <i class="fas fa-users-cog"></i>
+                      Direction IT
+                      <span class="group-count">(3)</span>
+                    </div>
+                    <div class="group-emails">
+                      directeur.it@company.com, manager.reseau@company.com, responsable.sec@company.com
+                    </div>
                   </div>
+                </div>
+                
+                <div class="group-option" data-group="technical">
                   <div class="group-checkbox">
                     <input type="checkbox" id="groupTechnical">
                     <label for="groupTechnical"></label>
                   </div>
+                  <div class="group-details">
+                    <div class="group-name">
+                      <i class="fas fa-tools"></i>
+                      Équipe technique
+                      <span class="group-count">(5)</span>
+                    </div>
+                    <div class="group-emails">
+                      admin.reseau@company.com, tech.support@company.com, maintien.infra@company.com...
+                    </div>
+                  </div>
                 </div>
-                <div class="group-info">
-                  <span class="group-name">Équipe technique</span>
-                  <span class="group-count">5 personnes</span>
+                
+                <div class="group-option" data-group="management">
+                  <div class="group-checkbox">
+                    <input type="checkbox" id="groupManagement">
+                    <label for="groupManagement"></label>
+                  </div>
+                  <div class="group-details">
+                    <div class="group-name">
+                      <i class="fas fa-briefcase"></i>
+                      Management
+                      <span class="group-count">(4)</span>
+                    </div>
+                    <div class="group-emails">
+                      ceo@company.com, cto@company.com, manager.ops@company.com...
+                    </div>
+                  </div>
                 </div>
-                <div class="group-members">
-                  <span class="member-email">admin.reseau@company.com</span>
-                  <span class="member-email">tech.support@company.com</span>
-                  <span class="member-email">maintien.infra@company.com</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <div class="form-group">
-            <label>Destinataires personnalisés</label>
-            <div class="custom-recipients">
-              <div class="recipient-input-group">
-                <input type="email" placeholder="email@entreprise.com" class="recipient-email">
-                <select class="recipient-type">
-                  <option value="to">Principal</option>
-                  <option value="cc">Copie</option>
-                  <option value="bcc">Copie cachée</option>
-                </select>
-                <button type="button" class="add-recipient-btn">
-                  <i class="fas fa-plus"></i>
-                </button>
               </div>
               
-              <div class="recipients-list">
-                <!-- Les destinataires ajoutés apparaîtront ici -->
+              <!-- Bouton CC/BCC -->
+              <div class="cc-bcc-toggle">
+                <button type="button" class="toggle-cc-bcc-btn" id="toggleCcBcc">
+                  <i class="fas fa-plus"></i> Ajouter CC/BCC
+                </button>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Étape 5: Paramètres d'envoi -->
-      <div class="wizard-step" data-step="5">
-        <div class="step-header">
-          <h4>Paramètres d'envoi</h4>
-          <p>Configurez l'email qui accompagnera votre rapport</p>
-        </div>
-        
-        <div class="step-form">
-          <div class="form-group">
-            <label for="emailSubject">Objet de l'email *</label>
-            <input type="text" id="emailSubject" placeholder="[NetworkManager] Rapport {{report_name}} - {{date}}" value="[NetworkManager] Rapport réseau - {{date}}">
-            <div class="variables-help">
-              <span class="help-text">Variables disponibles: {{report_name}}, {{date}}, {{period}}</span>
+          
+          <!-- Champs CC/BCC (masqués par défaut) -->
+          <div class="form-group cc-bcc-section" id="ccBccSection">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ccInput">Copie (CC)</label>
+                <input type="email" id="ccInput" placeholder="email@entreprise.com">
+              </div>
+              <div class="form-group">
+                <label for="bccInput">Copie cachée (BCC)</label>
+                <input type="email" id="bccInput" placeholder="email@entreprise.com">
+              </div>
             </div>
           </div>
           
+          <!-- Objet -->
           <div class="form-group">
-            <label for="emailBody">Corps du message</label>
-            <textarea id="emailBody" rows="8" placeholder="Bonjour,
-
-Veuillez trouver ci-joint le rapport {{report_name}} pour la période {{period}}.
-
-Ce rapport contient :
-- Cartographie réseau mise à jour
-- Analyse des vulnérabilités détectées
-- Statistiques de trafic réseau
-
-N'hésitez pas à me contacter pour toute question.
-
-Cordialement,
-NetworkManager">Bonjour,
+            <label for="emailSubject">Objet de l'email *</label>
+            <input type="text" id="emailSubject" placeholder="Objet de l'email" value="[NetworkManager] Rapport réseau - {{date}}">
+          </div>
+          
+          <!-- Corps du message -->
+          <div class="form-group">
+            <label for="emailBody">Message</label>
+            <textarea id="emailBody" rows="8" placeholder="Composez votre message...">Bonjour,
 
 Veuillez trouver ci-joint le rapport réseau pour la période {{period}}.
 
-Ce rapport contient une vue d'ensemble de l'infrastructure réseau incluant la cartographie mise à jour, l'analyse de sécurité et les statistiques de performance.
+Ce rapport contient une vue d'ensemble de l'infrastructure réseau incluant :
+• Cartographie réseau mise à jour
+• Analyse de sécurité et détection des vulnérabilités  
+• Statistiques de performance et de trafic
+• Recommandations d'optimisation
+
+N'hésitez pas à me contacter pour toute question.
 
 Cordialement,
 L'équipe NetworkManager</textarea>
           </div>
           
+          <!-- Options d'envoi -->
           <div class="form-group">
-            <label>Options d'envoi</label>
+            <label>Mode d'envoi</label>
             <div class="sending-options">
               <div class="option-card selected" data-option="attachment">
                 <div class="option-icon">
@@ -934,11 +872,17 @@ L'équipe NetworkManager</textarea>
               </div>
             </div>
           </div>
+          
+          <!-- Variables disponibles -->
+          <div class="variables-help">
+            <i class="fas fa-info-circle"></i>
+            <span class="help-text">Variables disponibles: {{report_name}}, {{date}}, {{period}}, {{company_name}}</span>
+          </div>
         </div>
       </div>
 
-      <!-- Étape 6: Format & Présentation -->
-      <div class="wizard-step" data-step="6">
+      <!-- Étape 4: Format & Présentation -->
+      <div class="wizard-step" data-step="4">
         <div class="step-header">
           <h4>Format & Présentation</h4>
           <p>Choisissez le format et l'apparence de votre rapport</p>
@@ -946,9 +890,13 @@ L'équipe NetworkManager</textarea>
         
         <div class="step-form">
           <div class="form-group">
-            <label>Format de fichier</label>
+            <label>Formats de fichier (sélection multiple)</label>
             <div class="format-selection">
               <div class="format-card selected" data-format="pdf">
+                <div class="format-checkbox">
+                  <input type="checkbox" id="formatPdf" checked>
+                  <label for="formatPdf"></label>
+                </div>
                 <div class="format-icon">
                   <i class="fas fa-file-pdf"></i>
                 </div>
@@ -960,6 +908,10 @@ L'équipe NetworkManager</textarea>
               </div>
               
               <div class="format-card" data-format="html">
+                <div class="format-checkbox">
+                  <input type="checkbox" id="formatHtml">
+                  <label for="formatHtml"></label>
+                </div>
                 <div class="format-icon">
                   <i class="fas fa-globe"></i>
                 </div>
@@ -967,17 +919,6 @@ L'équipe NetworkManager</textarea>
                   <span class="format-title">HTML</span>
                   <span class="format-desc">Interactif, navigation web</span>
                   <span class="format-size">~1.8 MB</span>
-                </div>
-              </div>
-              
-              <div class="format-card" data-format="excel">
-                <div class="format-icon">
-                  <i class="fas fa-file-excel"></i>
-                </div>
-                <div class="format-info">
-                  <span class="format-title">Excel</span>
-                  <span class="format-desc">Données exploitables</span>
-                  <span class="format-size">~2.1 MB</span>
                 </div>
               </div>
             </div>
@@ -1028,8 +969,8 @@ L'équipe NetworkManager</textarea>
         </div>
       </div>
 
-      <!-- Étape 7: Résumé & Aperçu -->
-      <div class="wizard-step" data-step="7">
+      <!-- Étape 5: Résumé & Aperçu -->
+      <div class="wizard-step" data-step="5">
         <div class="step-header">
           <h4>Résumé & Aperçu</h4>
           <p>Vérifiez votre configuration avant la génération</p>
@@ -1123,20 +1064,14 @@ L'équipe NetworkManager</textarea>
           </div>
           
           <div class="preview-section">
-            <h5><i class="fas fa-eye"></i> Aperçu du rapport</h5>
-            <div class="report-preview-mini">
-              <div class="preview-header">
-                <span class="preview-title" id="previewTitle">Rapport réseau</span>
-                <span class="preview-date">{{date}}</span>
-              </div>
-              <div class="preview-sections" id="previewSections">
-                <!-- Les sections sélectionnées apparaîtront ici -->
-              </div>
-            </div>
+            <h5><i class="fas fa-download"></i> Télécharger un aperçu</h5>
+            <p style="color: #94a3b8; margin-bottom: 1.5rem; font-size: 0.9rem;">
+              Téléchargez un aperçu du rapport selon les formats sélectionnés pour valider le rendu avant la création finale.
+            </p>
             
-            <button class="preview-full-btn" onclick="generateFullPreview()">
-              <i class="fas fa-search-plus"></i>
-              Aperçu complet
+            <button class="preview-download-btn" onclick="downloadPreview()">
+              <i class="fas fa-download"></i>
+              Télécharger l'aperçu
             </button>
           </div>
         </div>
@@ -1154,7 +1089,7 @@ L'équipe NetworkManager</textarea>
       
       <div class="nav-center">
         <span class="step-indicator">
-          Étape <span id="currentStepNum">1</span> sur 7
+                      Étape <span id="currentStepNum">1</span> sur 5
         </span>
       </div>
       

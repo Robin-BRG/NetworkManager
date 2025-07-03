@@ -14,4 +14,7 @@ Rails.application.routes.draw do
   
   # Home routes
   get "home", to: "home#index"
+  
+  # Reports routes
+  post "reports/generate_pdf", to: "reports#generate_pdf"
 end
